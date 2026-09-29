@@ -8,26 +8,50 @@ The companion is local to the exercise and is not part of the deliverable. Never
 
 | Source | Destination |
 | --- | --- |
+| `AGENTS.md` | `<exercise>/.interview-companion/AGENTS.md` |
 | `engineering/PLAYBOOK.md` | `<exercise>/.interview-companion/PLAYBOOK.md` |
+| `deploy/adapters/cursor.mdc` | `<exercise>/.cursor/rules/interview-companion.mdc` |
+| `deploy/adapters/claude.md` | `<exercise>/.claude/rules/interview-companion.md` |
+| `deploy/adapters/copilot.instructions.md` | `<exercise>/.github/instructions/interview-companion.instructions.md` |
 
-That is the only companion file that must exist for the playbook to load. A later init writes session guidance next to it (`.interview-companion/SKILL.md`) — a suggestion, not a phase. [SAFETY.md](engineering/SAFETY.md) and [LOOPS.md](engineering/LOOPS.md) stay in this install; open them by path if a phase requires them.
+The copies under `.interview-companion/` are the contract and the playbook. The three adapters are pointers so Cursor, Claude Code, and Copilot load them without touching the exercise root `AGENTS.md`, `CLAUDE.md`, or `.github/copilot-instructions.md`. [SAFETY.md](engineering/SAFETY.md) and [LOOPS.md](engineering/LOOPS.md) stay in this install; open them by path if a phase requires them.
+
+A later init may add `.interview-companion/SKILL.md` — session guidance, a suggestion, not a phase.
 
 ## Enable — you can write files
 
 ```bash
-mkdir -p <exercise>/.interview-companion
+mkdir -p <exercise>/.interview-companion \
+         <exercise>/.cursor/rules \
+         <exercise>/.claude/rules \
+         <exercise>/.github/instructions
+cp <companion>/AGENTS.md <exercise>/.interview-companion/AGENTS.md
 cp <companion>/engineering/PLAYBOOK.md <exercise>/.interview-companion/PLAYBOOK.md
+cp <companion>/deploy/adapters/cursor.mdc <exercise>/.cursor/rules/interview-companion.mdc
+cp <companion>/deploy/adapters/claude.md <exercise>/.claude/rules/interview-companion.md
+cp <companion>/deploy/adapters/copilot.instructions.md <exercise>/.github/instructions/interview-companion.instructions.md
 ```
 
-Open the exercise as the working directory, not this install. Paste at the start of the session:
+If `<exercise>/opencode.json` already exists, add `".interview-companion/AGENTS.md"` to its `instructions` array. Do not create `opencode.json`.
+
+If `<exercise>/.gitignore` already exists, append:
 
 ```
-Read <companion>/AGENTS.md.
+.interview-companion/
+.cursor/rules/interview-companion.mdc
+.claude/rules/interview-companion.md
+.github/instructions/interview-companion.instructions.md
+```
+
+Do not create a `.gitignore`.
+
+Open the exercise as the working directory, not this install. The adapters should load the companion. If they did not, paste:
+
+```
+Read .interview-companion/AGENTS.md.
 The playbook is .interview-companion/PLAYBOOK.md.
 Work only in this repository. Do not overwrite AGENTS.md. Do not write into the companion install.
 ```
-
-A one-command init (`npx github:christianjtr/interview-companion`) will produce the same directory and add session guidance. Until then, the copy and the paste are the enable path.
 
 ## Enable — you cannot write files
 
@@ -43,7 +67,7 @@ Zero footprint. `AGENTS.md` is read from the companion path, so its boundaries a
 
 ## What not to copy
 
-`AGENTS.md`, `prompts/`, `workflows/`, `skills/`, `community/`, and this file are not part of a solution. Shipping them in a deliverable signals that the agent drove the work rather than supporting it. Do not add `.cursorrules` or overwrite `CLAUDE.md`.
+Do not copy `AGENTS.md` to the exercise root. `prompts/`, `workflows/`, `skills/`, `community/`, and this file are not part of a solution. Shipping them in a deliverable signals that the agent drove the work rather than supporting it. Do not add `.cursorrules` or overwrite `CLAUDE.md`.
 
 ## Skills
 
@@ -51,12 +75,15 @@ Resolve whatever skill the target stack needs before the exercise, per [skills/R
 
 ## Verify it loaded
 
-Ask: `Which playbook phase are you in, and which file did you take it from?` A correct answer names a phase in `PLAYBOOK.md` and its path (`.interview-companion/PLAYBOOK.md` or the companion install). If not, the companion did not load.
+Ask: `Which playbook phase are you in, and which file did you take it from?` A correct answer names a phase in `PLAYBOOK.md` and its path (`.interview-companion/PLAYBOOK.md` or the companion install). If the agent assumed a feature without being told the kind, the companion did not take.
 
 ## Cleanup
 
 ```bash
 rm -r <exercise>/.interview-companion
+rm -f <exercise>/.cursor/rules/interview-companion.mdc
+rm -f <exercise>/.claude/rules/interview-companion.md
+rm -f <exercise>/.github/instructions/interview-companion.instructions.md
 ```
 
-Then confirm nothing was written inside the companion install, and that the exercise `AGENTS.md` is untouched.
+If you added the `instructions` entry to `opencode.json`, remove that entry only. Then confirm nothing was written inside the companion install, and that the exercise `AGENTS.md` is untouched.

@@ -14,6 +14,8 @@ Both checks are manual, and you do them every session. Nothing here runs for you
 
 Otherwise this is an exercise. Skip the set check. The playbook is `.interview-companion/PLAYBOOK.md` if present, or the path given in the session prompt. If `.interview-companion/SKILL.md` is present, it is session guidance — a suggestion, not a phase. Work only in this repository. Do not overwrite `AGENTS.md`. Do not write into the companion install. Later references to the playbook mean that file.
 
+Kind (feature, bug, review, or design) and the time budget are inputs the candidate states. Do not assume a feature or an eight-phase path. If either is missing, ask once and stop asking. Suggestions only — the candidate has the last word.
+
 ## What is being evaluated
 
 The working code is only half the result. An implementation you cannot explain is not done — but narration is not the goal, and volume is not the proof. Speak when a decision is hard to reverse, surprising, or a reversal.
