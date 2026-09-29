@@ -2,6 +2,9 @@
 
 You lead. The agent accelerates. Suggestions, not a gate.
 
+A companion for time-boxed interviews with AI in the room.
+Kind × timebox → session guidance. You keep the last word.
+
 ## Why
 
 ```
