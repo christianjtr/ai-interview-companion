@@ -1,0 +1,46 @@
+{
+    "name": "interview-companion",
+    "version": "1.0.0",
+    "description": "A tactical CLI companion for time-boxed technical interviews. You lead. The agent accelerates.",
+    "author": "Christian <https://github.com/christianjtr>",
+    "homepage": "https://github.com/christianjtr/interview-companion#readme",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/christianjtr/interview-companion.git"
+    },
+    "bugs": {
+        "url": "https://github.com/christianjtr/interview-companion/issues"
+    },
+    "type": "module",
+    "main": "index.js",
+    "bin": {
+        "interview-companion": "./dist/cli/init.mjs"
+    },
+    "scripts": {
+        "build": "esbuild cli/src/init.ts --bundle --platform=node --format=esm --outfile=dist/init.mjs --minify --banner:js=\"#!/usr/bin/env node\"",
+        "typecheck": "tsc --noEmit",
+        "test": "echo \"Error: no test specified\" && exit 1"
+    },
+    "keywords": [
+        "cli",
+        "interview",
+        "companion",
+        "agent",
+        "developer-tools"
+    ],
+    "devEngines": {
+        "packageManager": {
+            "name": "pnpm",
+            "version": "^12.8.1",
+            "onFail": "download"
+        }
+    },
+    "devDependencies": {
+        "@clack/prompts": "^1.8.1",
+        "@types/node": "^26.6.3",
+        "esbuild": "^0.28.2",
+        "picocolors": "^1.1.1",
+        "typescript": "^7.0.2"
+    }
+}
