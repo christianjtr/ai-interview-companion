@@ -8,12 +8,10 @@ Kind × timebox → session guidance. You keep the last word.
 ## Why
 
 ```
-  the interview                 without                     with
+  scenario (the interview)       without                     with
 
-  45 min, AI on, watched        build to the buzzer         one risky slice
-                                nothing you can show        + you can explain it
-
-  you decide  ──▶  agent accelerates  ──▶  you contradict it out loud
+  timed exercise (e.g., 45m),    build to the buzzer         one thin, proven slice
+  AI on, watched.                nothing to demonstrate      + clear trade-offs to present
 ```
 
 You will not finish. This is not the deliverable. If this directory is not the exercise, [enable the companion](DEPLOY.md) first.
@@ -22,6 +20,7 @@ You will not finish. This is not the deliverable. If this directory is not the e
 
 ```
   is                            is not
+
   16 markdown files             a program / a score
   technology-agnostic           a stack, a harness, the PR
   companion in the exercise     the company's AGENTS.md
@@ -66,6 +65,7 @@ Treat the slice as a hypothesis — the cheapest check that could disprove it. F
   not this repo? ──▶ DEPLOY.md
 
   kind?
+
     feature ──▶ workflow ──▶ explore → plan → implement → validate → review
     bug     ──▶ explore ──▶ failing check ──▶ validate
     review  ──▶ SAFETY? ──▶ review only
