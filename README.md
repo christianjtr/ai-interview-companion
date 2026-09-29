@@ -1,11 +1,13 @@
 # Interview Companion
 
-You lead. The agent accelerates. Suggestions, not a gate.
+> You lead. The agent accelerates. Suggestions, not a gate.
 
 A companion for time-boxed interviews with AI in the room.
 Kind × timebox → session guidance. You keep the last word.
 
 ## Why
+
+In a time-boxed, monitored interview, raw AI speed is a trap. Without process discipline, AI agents default to over-engineering, generating complete solutions that break silently or consume your entire timebox. 
 
 ```
   scenario (the interview)       without                     with
@@ -26,11 +28,18 @@ You will not finish. This is not the deliverable. If this directory is not the e
   companion in the exercise     the company's AGENTS.md
 ```
 
-Nothing here executes. You and your agent have the last word.
+> [!IMPORTANT]
+> **Human Authority Principle**
+> 
+> Nothing in this repository executes automatically. `You` and `your agent` maintain final authority and the last word.
+
 
 ## Which exercise is this?
 
-Two axes. **Kind** chooses the phases. **Codebase** chooses how you enter.
+Not all technical interviews follow the same execution path. This matrix maps the problem along two primary axes:
+
+* **Kind** (What is the objective?): Determines which phase sequence to execute.
+* **Codebase** (Where are you building?): Determines your initial entry point and safety strategy.
 
 ```
   kind × codebase          greenfield                         existing
@@ -59,7 +68,14 @@ Treat the slice as a hypothesis — the cheapest check that could disprove it. F
                                     a documented stop is legitimate
 ```
 
+> [!TIP]
+> **Key Session Rules**
+> * **Read-only phases**: `EXPLORE` and `PLAN` must remain read-only. Do not write or generate implementation code until you enter `IMPLEMENT`.
+> * **Escalation path**: When stuck in a bug or failing test, transition to `DEBUG`. If unresolved within 2 attempts, consult [LOOPS.md](LOOPS.md) to document trade-offs. Stopping with documented reasoning is a valid Senior deliverable.
+
 ## Start
+
+Select your entry point based on the target repository and the exercise type:
 
 ```
   not this repo? ──▶ DEPLOY.md
@@ -72,7 +88,13 @@ Treat the slice as a hypothesis — the cheapest check that could disprove it. F
     design  ──▶ explore → plan     (don't build)
 ```
 
-[DEPLOY.md](DEPLOY.md) · [greenfield](workflows/greenfield.md) · [existing](workflows/existing-codebase.md) · [explore](prompts/explore.md) · [plan](prompts/plan.md) · [implement](prompts/implement.md) · [validate](prompts/test.md) · [debug](prompts/debug.md) · [review](prompts/review.md) · [SAFETY](engineering/SAFETY.md)
+> [!NOTE]
+> **Workflow Quick Reference**
+> 
+> * `Deployment`: [DEPLOY.md](DEPLOY.md)
+> * `Workflows`: [greenfield](workflows/greenfield.md) · [existing codebase](workflows/existing-codebase.md)
+> * `Phases`: [explore](prompts/explore.md) · [plan](prompts/plan.md) · [implement](prompts/implement.md) · [validate](prompts/test.md) · [debug](prompts/debug.md) · [review](prompts/review.md)
+> * `Guardrails`: [SAFETY](engineering/SAFETY.md)
 
 ## The budget
 
@@ -82,7 +104,11 @@ Treat the slice as a hypothesis — the cheapest check that could disprove it. F
 │ clarify   │ frame   │ build                       │ validate│ present    │
 ```
 
-No code in the first sixth. The present block never shrinks.
+> [!TIP]
+> **Timebox Allocation Strategy**
+> 
+> * **No code in the first sixth (0%–25%)**: Spend the initial phase clarifying constraints and framing the architecture before generating any code.
+> * **Protect the presentation window (80%–100%)**: The final 20% reserved for demonstrating working software and discussing trade-offs must remain non-negotiable, regardless of code completion status.
 
 ## What is in context when
 
