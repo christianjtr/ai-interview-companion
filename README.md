@@ -1,8 +1,10 @@
-# Interview Engineering Protocol
+# Interview Companion
 
-A practical guide for solving technical exercises in a structured, repeatable, easy-to-explain way. It brings together a process and a set of focused prompts.
+A companion for time-boxed technical exercises, especially those where the interviewer asks you to use AI in front of them. It channels how you work — read in order, cited by name, never run.
 
-**What it is:** a documented set of rules that channels how you work — read in order, cited by name, never run. Technology-agnostic by design: it assumes no language, framework, or tool. **What it is not:** a program. Nothing in this directory executes, and nothing here scores AI output.
+**What it is:** a documented set of rules. Technology-agnostic: it assumes no language, framework, or tool. **What it is not:** a program, a deliverable, or a score of AI output. Nothing in this directory executes. You lead; the agent accelerates. Suggestions, not enforcement.
+
+If the work is not this repository, enable the companion first — [DEPLOY.md](DEPLOY.md).
 
 ## The shape of a session
 
@@ -20,22 +22,26 @@ A practical guide for solving technical exercises in a structured, repeatable, e
                                     a documented stop is legitimate
 ```
 
-Explore and plan are read-only, so a wrong direction costs a paragraph instead of an hour. The whole sequence assumes you are **building something** — see below if you are not.
+Explore and plan are read-only, so a wrong direction costs a paragraph instead of an hour. The whole sequence assumes you are **building something** — see the matrix if you are not.
 
-Two things open only when they are needed, and both are in the protocol as rare paths: `SAFETY.md` if the repository is untrusted, `LOOPS.md` once attempts stop converging.
+Two things open only when they are needed, and both are rare paths: `SAFETY.md` if the repository is untrusted, `LOOPS.md` once attempts stop converging.
 
 ## Which exercise is this?
 
-```
-  what were you given?
+Two axes, not one list. **Kind** chooses the phases. **Codebase** chooses how you enter.
 
-    build a feature   ->  all eight phases, DEBUG on failure, REVIEW at the end
-    fix a bug         ->  EXPLORE and VALIDATE, then the LOOPS ladder
-    review code       ->  REVIEW only, read-only, SAFETY first
-    design a system   ->  phases 1-4 only, scope is the work
+```
+  kind × codebase          greenfield                         existing
+
+  feature                  8 phases, vertical slice           8 phases, extension point
+  bug                      reproduce first (rare)             recon + failing check first
+  review                   unusual                            REVIEW only, SAFETY first
+  design                   phases 1–4, slice is the design    phases 1–4, do not build
 ```
 
-Most of the sequence does not apply to the last three. Picking the wrong row is the most common way to waste a time box.
+Treat the slice as a hypothesis — the cheapest check that could disprove it. For a bug, that check is the reproduction.
+
+Picking the wrong cell is the most common way to waste a time box. Full reasoning in [STRATEGY.md](STRATEGY.md).
 
 ## What is in context when
 
@@ -66,14 +72,14 @@ A time-boxed exercise is a demonstration, not a task. You will not finish, so th
 │ clarify   │ frame   │ build                       │ validate│ present    │
 ```
 
-No code in the first sixth. The last column is the one people get wrong: build to the buzzer and there is nothing to show, and you cannot assess what you were never shown working. Full reasoning in [STRATEGY.md](STRATEGY.md).
+No code in the first sixth. The last column is the one people get wrong: build to the buzzer and there is nothing to show, and you cannot assess what you were never shown working.
 
 ## The files
 
 | File | What it is for |
 |---|---|
 | [AGENTS.md](AGENTS.md) | Always loaded. Role, preflight, what is evaluated, technology, time, communication. |
-| [STRATEGY.md](STRATEGY.md) | Judgment before the timer: the stance, the budget, slice selection, what to avoid. |
+| [STRATEGY.md](STRATEGY.md) | Judgment before the timer: the stance, the budget, two axes, first move, what to avoid. |
 | [engineering/PLAYBOOK.md](engineering/PLAYBOOK.md) | **The source of truth.** Eight phases, in order. Outranks every other file. |
 | [workflows/greenfield.md](workflows/greenfield.md) | New project: outcome, product shape, minimum architecture, first vertical slice. |
 | [workflows/existing-codebase.md](workflows/existing-codebase.md) | Existing repository: read before changing, classify origin, find the extension point. |
@@ -81,9 +87,15 @@ No code in the first sixth. The last column is the one people get wrong: build t
 | [skills/README.md](skills/README.md) | Resolving stack-specific skills per project, and vetting a third-party one. |
 | [engineering/SAFETY.md](engineering/SAFETY.md) | Rare path. Repository trust and the precaution matrix by type. |
 | [engineering/LOOPS.md](engineering/LOOPS.md) | Rare path. The escalation ladder when attempts stop converging. |
-| [DEPLOY.md](DEPLOY.md) | Rare path. Using the protocol in a repository it does not live in. |
+| [DEPLOY.md](DEPLOY.md) | Rare path. Enabling the companion in a repository it does not live in. |
 
 ## Before you start
+
+If this directory is not the exercise, [enable the companion](DEPLOY.md) first.
+
+Then pick the kind:
+
+**Feature**
 
 1. [Choose a workflow](workflows/greenfield.md) — greenfield or existing codebase.
 2. [Explore](prompts/explore.md) — read-only. Get the time budget before anything else.
@@ -93,4 +105,8 @@ No code in the first sixth. The last column is the one people get wrong: build t
 6. [Debug](prompts/debug.md) — only when something fails, not a phase of its own.
 7. [Review](prompts/review.md), then explain it.
 
-To use this against another repository, see [DEPLOY.md](DEPLOY.md).
+**Bug** — [Explore](prompts/explore.md), then the failing check, then [Validate](prompts/test.md). Reproduction is the first deliverable.
+
+**Review** — [SAFETY.md](engineering/SAFETY.md) first if the repository is untrusted, then [Review](prompts/review.md) only.
+
+**Design** — [Explore](prompts/explore.md) and [Plan](prompts/plan.md). Phases 1–4; the slice is the design. Do not build it.

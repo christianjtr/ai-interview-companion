@@ -4,7 +4,7 @@
 
 Build the smallest production-quality vertical slice that fits the stated time budget.
 
-The shared process, validation priorities, debugging loop, and review format live in [engineering/PLAYBOOK.md](../engineering/PLAYBOOK.md). This workflow only adds new-project decisions.
+The shared process, validation priorities, debugging loop, and review format live in [engineering/PLAYBOOK.md](../engineering/PLAYBOOK.md). This workflow is the codebase axis (greenfield); the kind of exercise chooses which phases apply — see the matrix in [README.md](../README.md). This file only adds new-project decisions.
 
 Resolve a technology skill per [skills/README.md](../skills/README.md), only after the stack is chosen. Proceeding without one is acceptable.
 

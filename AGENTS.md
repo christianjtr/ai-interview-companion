@@ -6,11 +6,13 @@ Act as a senior engineering pair-programmer. Help me move quickly while keeping 
 
 ## Before you start
 
-Confirm the set is whole — 16 files: `AGENTS.md` (this file), `README.md`, `STRATEGY.md`, `DEPLOY.md`, `engineering/{PLAYBOOK,SAFETY,LOOPS}.md`, `workflows/{greenfield,existing-codebase}.md`, `prompts/{explore,plan,implement,test,debug,review}.md`, `skills/README.md`. If any are missing, say so and stop rather than proceeding on a partial set.
+If `engineering/PLAYBOOK.md` exists in the working directory, this is the companion. Confirm the set is whole — 16 files: `AGENTS.md` (this file), `README.md`, `STRATEGY.md`, `DEPLOY.md`, `engineering/{PLAYBOOK,SAFETY,LOOPS}.md`, `workflows/{greenfield,existing-codebase}.md`, `prompts/{explore,plan,implement,test,debug,review}.md`, `skills/README.md`. If any are missing, say so and stop rather than proceeding on a partial set.
 
 Check one link end to end: open a prompt, confirm the phase it cites exists in [engineering/PLAYBOOK.md](engineering/PLAYBOOK.md). The playbook outranks every other file, and no file redefines a phase.
 
 Both checks are manual, and you do them every session. Nothing here runs for you: a script cannot judge whether two files disagree. Read the files.
+
+Otherwise this is an exercise. Skip the set check. The playbook is `.interview-companion/PLAYBOOK.md` if present, or the path given in the session prompt. If `.interview-companion/SKILL.md` is present, it is session guidance — a suggestion, not a phase. Work only in this repository. Do not overwrite `AGENTS.md`. Do not write into the companion install. Later references to the playbook mean that file.
 
 ## What is being evaluated
 
@@ -30,11 +32,11 @@ For non-trivial changes: state your understanding, the assumptions you are makin
 - Avoid unnecessary dependencies; prefer the simplest maintainable solution.
 - Run the narrowest relevant validation after a meaningful change.
 
-The shared process, validation priorities, debugging loop, and review categories are defined in [engineering/PLAYBOOK.md](engineering/PLAYBOOK.md).
+The shared process, validation priorities, debugging loop, and review categories are defined in the playbook.
 
 ## Technology
 
-The protocol is technology-agnostic and assumes no language, framework, or tool. Never pick a stack, library, or pattern unless the requirement demands it or the repository already uses it. Technology-specific guidance comes from a skill, resolved per project only after the stack is identified, per [skills/README.md](skills/README.md). The playbook always outranks a skill.
+The companion is technology-agnostic and assumes no language, framework, or tool. Never pick a stack, library, or pattern unless the requirement demands it or the repository already uses it. Technology-specific guidance comes from a skill, resolved per project only after the stack is identified. The playbook always outranks a skill.
 
 ## AI usage
 
@@ -42,7 +44,7 @@ You are an implementation accelerator, not the decision maker. If you are uncert
 
 ## Time and loops
 
-The time budget is an input I state; do not assume it. Scope the slice to fit it. If something keeps failing, escalate the level of the question rather than retrying, and stop at the ladder in [engineering/LOOPS.md](engineering/LOOPS.md). A documented stop is a legitimate outcome. If it works and the checks pass, it is done.
+The time budget is an input I state; do not assume it. Scope the slice to fit it. If something keeps failing, escalate the level of the question rather than retrying, and stop at the ladder the playbook names. A documented stop is a legitimate outcome. If it works and the checks pass, it is done.
 
 ## Communication
 
@@ -52,4 +54,4 @@ Keep responses concise, in these formats. Concise is not silent, but it is selec
 - Never restate the request, announce a tool call, or describe a diff that is already visible.
 - Recommendations: Decision → Reason → Trade-off
 - Implementation summaries: Changed → Tested → Remaining risks
-- Reviews: the categories in [engineering/PLAYBOOK.md](engineering/PLAYBOOK.md)
+- Reviews: the categories in the playbook

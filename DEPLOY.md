@@ -1,46 +1,49 @@
-# Deploying the Protocol
+# Enabling the Companion
 
-`AGENTS.md` only loads when the working directory is inside this protocol. That is a problem for the [existing-codebase workflow](workflows/existing-codebase.md), which runs in an unrelated repository.
+Use this when the exercise is not this repository. Pre-timer. You should not be reading this during the exercise.
 
-Pre-exercise setup. You should not be reading this during the exercise.
+The companion is local to the exercise and is not part of the deliverable. Never overwrite the exercise `AGENTS.md` — that file may already be the company's. Never copy this repository's tree into the exercise.
 
-## What to deploy
-
-Only two files:
+## What lands in the exercise
 
 | Source | Destination |
 | --- | --- |
-| `AGENTS.md` | `<target-repo>/AGENTS.md` |
-| `engineering/PLAYBOOK.md` | `<target-repo>/.protocol/PLAYBOOK.md` |
+| `engineering/PLAYBOOK.md` | `<exercise>/.interview-companion/PLAYBOOK.md` |
 
-## Mode A — Copy (recommended)
+That is the only companion file that must exist for the playbook to load. A later init writes session guidance next to it (`.interview-companion/SKILL.md`) — a suggestion, not a phase. [SAFETY.md](engineering/SAFETY.md) and [LOOPS.md](engineering/LOOPS.md) stay in this install; open them by path if a phase requires them.
+
+## Enable — you can write files
 
 ```bash
-cp <protocol>/AGENTS.md <target-repo>/AGENTS.md
-mkdir -p <target-repo>/.protocol
-cp <protocol>/engineering/PLAYBOOK.md <target-repo>/.protocol/PLAYBOOK.md
+mkdir -p <exercise>/.interview-companion
+cp <companion>/engineering/PLAYBOOK.md <exercise>/.interview-companion/PLAYBOOK.md
 ```
 
-Both land in conventional discovery locations, so any agent that reads `AGENTS.md` picks up the full rule set. The target stays self-contained: no absolute paths, nothing breaks if the protocol moves. The cost is synchronization — copy again if the protocol changes.
-
-## Mode B — Symlink
-
-One source of truth, so the protocol can evolve in place. Two real risks: the links break if the protocol directory moves, and some editors replace a symlink with a regular file on save. Never symlink the protocol *directory* into the target — the agent would then be able to write into your protocol installation.
-
-## Mode C — Point and invoke
-
-Change nothing. Work from the protocol directory, refer to the target by absolute path, and paste the phase at the start of each session:
+Open the exercise as the working directory, not this install. Paste at the start of the session:
 
 ```
-Follow phase 5 (Implement) from <protocol>/engineering/PLAYBOOK.md.
-Repository under test: /path/to/target. Work only in that path.
+Read <companion>/AGENTS.md.
+The playbook is .interview-companion/PLAYBOOK.md.
+Work only in this repository. Do not overwrite AGENTS.md. Do not write into the companion install.
 ```
 
-Zero footprint, which suits a timed exercise. The weakness: `AGENTS.md` never loads, so its boundaries are not in effect. Paste the parts that matter if the exercise runs long enough for them to apply.
+A one-command init (`npx github:christianjtr/interview-companion`) will produce the same directory and add session guidance. Until then, the copy and the paste are the enable path.
+
+## Enable — you cannot write files
+
+Change nothing in the exercise. Open it as the working directory. Paste:
+
+```
+Read <companion>/AGENTS.md. Follow the playbook at <companion>/engineering/PLAYBOOK.md.
+Repository under test: /path/to/exercise. Work only in that path.
+Do not overwrite AGENTS.md. Do not copy companion files into the exercise. Do not write into the companion install.
+```
+
+Zero footprint. `AGENTS.md` is read from the companion path, so its boundaries are in effect without landing files in the exercise.
 
 ## What not to copy
 
-`prompts/`, `workflows/`, `skills/`, and this file are process scaffolding, not part of a solution. Shipping them in a deliverable signals that the agent drove the work rather than supporting it.
+`AGENTS.md`, `prompts/`, `workflows/`, `skills/`, `community/`, and this file are not part of a solution. Shipping them in a deliverable signals that the agent drove the work rather than supporting it. Do not add `.cursorrules` or overwrite `CLAUDE.md`.
 
 ## Skills
 
@@ -48,13 +51,12 @@ Resolve whatever skill the target stack needs before the exercise, per [skills/R
 
 ## Verify it loaded
 
-Ask: `Which protocol phase are you in, and which file did you take it from?` A correct answer names a phase in `PLAYBOOK.md` and its path. If not, the deployment did not take.
+Ask: `Which playbook phase are you in, and which file did you take it from?` A correct answer names a phase in `PLAYBOOK.md` and its path (`.interview-companion/PLAYBOOK.md` or the companion install). If not, the companion did not load.
 
 ## Cleanup
 
 ```bash
-rm <target-repo>/AGENTS.md
-rm -r <target-repo>/.protocol
+rm -r <exercise>/.interview-companion
 ```
 
-Then confirm nothing was written inside the protocol except the two files you deployed.
+Then confirm nothing was written inside the companion install, and that the exercise `AGENTS.md` is untouched.

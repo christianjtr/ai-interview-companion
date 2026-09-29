@@ -1,6 +1,6 @@
 # Engineering Playbook
 
-The source of truth for the shared process. Other protocol files add context or invoke a phase; they never redefine it.
+The source of truth for the shared process. Other companion files add context or invoke a phase; they never redefine it.
 
 Eight phases, in order. Rare paths — [SAFETY.md](SAFETY.md), [LOOPS.md](LOOPS.md) — are opened only when a phase says so.
 

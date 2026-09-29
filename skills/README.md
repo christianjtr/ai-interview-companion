@@ -1,6 +1,6 @@
 # Technology Skills
 
-Pre-exercise setup. The protocol is technology-agnostic and ships no vendored skill: bundling a stack would make it stack-coupled and defeat its purpose.
+Pre-exercise setup. The companion is technology-agnostic and ships no vendored skill: bundling a stack would make it stack-coupled and defeat its purpose.
 
 A skill holds what cannot be expressed independently of a stack — install, run, test, and lint commands; framework conventions; library APIs and integration boundaries; failure modes and stack-specific security concerns. Everything else belongs in [engineering/PLAYBOOK.md](../engineering/PLAYBOOK.md).
 

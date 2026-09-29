@@ -4,7 +4,7 @@
 
 Do not redesign the application before understanding it. Preserve existing conventions and avoid unrelated refactoring.
 
-The shared phases, safety rules, validation priorities, debugging loop, and review format live in [engineering/PLAYBOOK.md](../engineering/PLAYBOOK.md). This workflow only adds what is specific to an existing repository.
+The shared phases, safety rules, validation priorities, debugging loop, and review format live in [engineering/PLAYBOOK.md](../engineering/PLAYBOOK.md). This workflow is the codebase axis (existing); the kind of exercise chooses which phases apply — see the matrix in [README.md](../README.md). This file only adds what is specific to an existing repository.
 
 ## 1. Reconnaissance
 
