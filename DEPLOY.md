@@ -1,6 +1,6 @@
 # Deploying the Protocol
 
-`AGENTS.md` only loads when the working directory is inside `protocol/`. That is a problem for the [existing-codebase workflow](workflows/existing-codebase.md), which runs in an unrelated repository.
+`AGENTS.md` only loads when the working directory is inside this protocol. That is a problem for the [existing-codebase workflow](workflows/existing-codebase.md), which runs in an unrelated repository.
 
 Pre-exercise setup. You should not be reading this during the exercise.
 
