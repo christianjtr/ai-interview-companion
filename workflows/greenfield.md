@@ -8,6 +8,8 @@ The shared process, validation priorities, debugging loop, and review format liv
 
 Resolve a technology skill per [skills/README.md](../skills/README.md), only after the stack is chosen. Proceeding without one is acceptable.
 
+Nothing constrains the commit convention, so choose one you can name on request. Conventional Commits is a defensible default, and stating which convention you follow is part of the answer.
+
 ## 1. Define the outcome
 
 Identify the users, the primary user journey, functional requirements, important constraints, assumptions, and acceptance criteria. The time budget is an input you must be given — do not assume it. Do not code yet.

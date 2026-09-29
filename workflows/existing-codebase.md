@@ -10,6 +10,8 @@ The shared phases, safety rules, validation priorities, debugging loop, and revi
 
 Inspect the README, manifest, project structure, entry points, configuration, existing tests, API layer, and data layer. Determine the framework, runtime, architecture, data flow, testing strategy, and conventions.
 
+If the repository commits, check its history before your first commit — `git log --oneline -20`, any `CONTRIBUTING.md`, a commit template — and match what you find. Matching costs nothing; a mismatched history is visible in the diff.
+
 ## 2. Safety gate
 
 Complete the repository safety check before installing dependencies, starting the application, or running repository-provided tests.
