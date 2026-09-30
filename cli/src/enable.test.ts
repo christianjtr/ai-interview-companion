@@ -42,6 +42,7 @@ describe('enabling the companion', () => {
         const session = await readSession(cwd);
         expect(session).toContain('kind: bug');
         expect(session).toContain('timebox: 30m');
+        expect(session).toContain('first evidence: the cheapest reliable reproduction');
         expect(session).toContain(input.brief);
         expect(session).toContain('Not started by setup');
         expect(session).not.toContain('{{setup}}');

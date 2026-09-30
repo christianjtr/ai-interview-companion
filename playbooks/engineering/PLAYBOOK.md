@@ -23,6 +23,14 @@ Read the session's kind, codebase, budget, and brief. If the task or acceptance 
 
 Suggest the smallest useful outcome, the main uncertainty, the first check that could disprove the approach, and time to reserve for handoff. Name one important deferral or alternative only if relevant. Confirm the plan with the candidate before implementation. Keep the first response short; the candidate does not need to learn the phase names.
 
+## In the room
+
+Defaults; the interviewer and acceptance criteria win.
+
+The agent proposes; the candidate decides. Challenge a wrong suggestion out loud. Speak at decisions — slice, reversal, deferral — not at every edit. Do not pick the easy path if it avoids the main uncertainty. If the requested scope exceeds the timebox, agree on a demonstrable slice; do not assume that leaving work unfinished is the grade.
+
+Close with what changed (or what you found or designed), what you verified, what remains limited, and the next useful step. For code, demonstrate the actual behavior.
+
 ## Adapt the budget
 
 For an ambiguous feature, a starting allocation is 15% clarify, 10% frame, 45% build, 10% final validation, and 20% handoff. This is a proposal, not a waiting period: move on as soon as the goal and approach are clear, and validate throughout implementation.

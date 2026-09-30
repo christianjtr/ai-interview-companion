@@ -11,6 +11,13 @@ export type SessionInput = {
     brief?: string;
 };
 
+export const FIRST_EVIDENCE: Record<Kind, string> = {
+    feature: 'a small complete behavior crossing the riskiest boundary',
+    bug: 'the cheapest reliable reproduction',
+    review: 'a prioritized finding with location, evidence, and consequence',
+    design: 'a concrete flow, contracts, and a failure scenario',
+};
+
 // Flatten the engineering documents while keeping every installed link local.
 const STAMPS = [
     { from: 'AGENTS.md', to: 'AGENTS.md' },
@@ -74,7 +81,7 @@ export async function enable(
 
     if (!preservedSession && session) {
         const values: Record<string, string> = {
-            setup: `kind: ${session.kind}\ncodebase: ${session.codebase}\ntimebox: ${session.timebox}\n\n${session.assessment}`,
+            setup: `kind: ${session.kind}\ncodebase: ${session.codebase}\ntimebox: ${session.timebox}\nfirst evidence: ${FIRST_EVIDENCE[session.kind]}\n\n${session.assessment}`,
             brief: session.brief?.trim() || 'Not provided. Ask for the exercise and acceptance criteria before proposing a slice.',
         };
         const content = template.replace(/\{\{(setup|brief)\}\}/g, (_, key: string) => values[key] ?? '');
