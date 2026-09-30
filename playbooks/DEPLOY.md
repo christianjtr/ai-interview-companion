@@ -4,52 +4,54 @@ Use this when the exercise is not this repository. Pre-timer. You should not be 
 
 The companion is local to the exercise and is not part of the deliverable. Never overwrite the exercise `AGENTS.md` — that file may already be the company's. Never copy this repository's tree into the exercise.
 
+From the exercise directory:
+
+```bash
+npx github:christianjtr/interview-companion
+```
+
+The wizard asks for timebox, project type (greenfield or existing), and assessment (feature, bug, review, design). It proposes codebase and kind from the working directory; you confirm.
+
 ## What lands in the exercise
 
 | Source | Destination |
 | --- | --- |
-| `AGENTS.md` | `<exercise>/.interview-companion/AGENTS.md` |
-| `engineering/PLAYBOOK.md` | `<exercise>/.interview-companion/PLAYBOOK.md` |
-| `deploy/adapters/cursor.mdc` | `<exercise>/.cursor/rules/interview-companion.mdc` |
-| `deploy/adapters/claude.md` | `<exercise>/.claude/rules/interview-companion.md` |
-| `deploy/adapters/copilot.instructions.md` | `<exercise>/.github/instructions/interview-companion.instructions.md` |
+| `playbooks/AGENTS.md` | `<exercise>/.interview-companion/AGENTS.md` |
+| `playbooks/engineering/PLAYBOOK.md` | `<exercise>/.interview-companion/PLAYBOOK.md` |
+| `deploy/templates/SESSION.md` | `<exercise>/.interview-companion/SESSION.md` |
+| pointer (only if missing) | `<exercise>/AGENTS.md` |
 
-The copies under `.interview-companion/` are the contract and the playbook. The three adapters are pointers so Cursor, Claude Code, and Copilot load them without touching the exercise root `AGENTS.md`, `CLAUDE.md`, or `.github/copilot-instructions.md`. [SAFETY.md](engineering/SAFETY.md) and [LOOPS.md](engineering/LOOPS.md) stay in this install; open them by path if a phase requires them.
+The copies under `.interview-companion/` are the contract, the playbook, and session scratch (`SESSION.md`). `SESSION.md` is not a skill and not a memory log — the agent updates it when the ask, a constraint, a reversal, or deferred work changes. If the exercise had no `AGENTS.md`, a short pointer is written so agents that follow the [AGENTS.md](https://agents.md) convention load the companion. If `AGENTS.md` already exists, it is left untouched.
 
-A later init may add `.interview-companion/SKILL.md` — session guidance, a suggestion, not a phase.
+[SAFETY.md](engineering/SAFETY.md) and [LOOPS.md](engineering/LOOPS.md) stay in this install; open them by path if a phase requires them.
 
 ## Enable — you can write files
 
+The wizard above is the path. Manual equivalent:
+
 ```bash
-mkdir -p <exercise>/.interview-companion \
-         <exercise>/.cursor/rules \
-         <exercise>/.claude/rules \
-         <exercise>/.github/instructions
-cp <companion>/AGENTS.md <exercise>/.interview-companion/AGENTS.md
-cp <companion>/engineering/PLAYBOOK.md <exercise>/.interview-companion/PLAYBOOK.md
-cp <companion>/deploy/adapters/cursor.mdc <exercise>/.cursor/rules/interview-companion.mdc
-cp <companion>/deploy/adapters/claude.md <exercise>/.claude/rules/interview-companion.md
-cp <companion>/deploy/adapters/copilot.instructions.md <exercise>/.github/instructions/interview-companion.instructions.md
+mkdir -p <exercise>/.interview-companion
+cp <companion>/playbooks/AGENTS.md <exercise>/.interview-companion/AGENTS.md
+cp <companion>/playbooks/engineering/PLAYBOOK.md <exercise>/.interview-companion/PLAYBOOK.md
+cp <companion>/deploy/templates/SESSION.md <exercise>/.interview-companion/SESSION.md
 ```
 
-If `<exercise>/opencode.json` already exists, add `".interview-companion/AGENTS.md"` to its `instructions` array. Do not create `opencode.json`.
+Write `<exercise>/AGENTS.md` only when that path does not exist — a pointer to `.interview-companion/AGENTS.md` and `.interview-companion/PLAYBOOK.md`. Never overwrite.
 
 If `<exercise>/.gitignore` already exists, append:
 
 ```
 .interview-companion/
-.cursor/rules/interview-companion.mdc
-.claude/rules/interview-companion.md
-.github/instructions/interview-companion.instructions.md
 ```
 
 Do not create a `.gitignore`.
 
-Open the exercise as the working directory, not this install. The adapters should load the companion. If they did not, paste:
+Open the exercise as the working directory, not this install. If the companion did not load, paste:
 
 ```
 Read .interview-companion/AGENTS.md.
 The playbook is .interview-companion/PLAYBOOK.md.
+If .interview-companion/SESSION.md exists, read it.
 Work only in this repository. Do not overwrite AGENTS.md. Do not write into the companion install.
 ```
 
@@ -58,16 +60,16 @@ Work only in this repository. Do not overwrite AGENTS.md. Do not write into the 
 Change nothing in the exercise. Open it as the working directory. Paste:
 
 ```
-Read <companion>/AGENTS.md. Follow the playbook at <companion>/engineering/PLAYBOOK.md.
+Read <companion>/playbooks/AGENTS.md. Follow the playbook at <companion>/playbooks/engineering/PLAYBOOK.md.
 Repository under test: /path/to/exercise. Work only in that path.
 Do not overwrite AGENTS.md. Do not copy companion files into the exercise. Do not write into the companion install.
 ```
 
-Zero footprint. `AGENTS.md` is read from the companion path, so its boundaries are in effect without landing files in the exercise.
+Zero footprint. `AGENTS.md` is read from the companion path, so its boundaries are in effect without landing files in the exercise. There is no `SESSION.md`.
 
 ## What not to copy
 
-Do not copy `AGENTS.md` to the exercise root. `prompts/`, `workflows/`, `skills/`, `community/`, and this file are not part of a solution. Shipping them in a deliverable signals that the agent drove the work rather than supporting it. Do not add `.cursorrules` or overwrite `CLAUDE.md`.
+Do not overwrite `AGENTS.md` at the exercise root. Do not copy `prompts/`, `workflows/`, `skills/`, `community/`, or this file into the exercise. Shipping them in a deliverable signals that the agent drove the work rather than supporting it. Do not add `.cursorrules` or overwrite `CLAUDE.md`.
 
 ## Skills
 
@@ -81,9 +83,6 @@ Ask: `Which playbook phase are you in, and which file did you take it from?` A c
 
 ```bash
 rm -r <exercise>/.interview-companion
-rm -f <exercise>/.cursor/rules/interview-companion.mdc
-rm -f <exercise>/.claude/rules/interview-companion.md
-rm -f <exercise>/.github/instructions/interview-companion.instructions.md
 ```
 
-If you added the `instructions` entry to `opencode.json`, remove that entry only. Then confirm nothing was written inside the companion install, and that the exercise `AGENTS.md` is untouched.
+If you added the pointer `AGENTS.md` (the exercise had none), remove that file too. Then confirm nothing was written inside the companion install, and that a pre-existing exercise `AGENTS.md` is untouched.
