@@ -35,5 +35,5 @@ jobs:
             - name: Commit updated dist file
               uses: stefanzweifel/git-auto-commit-action@v5
               with:
-                  commit_message: "chore(cli): update dist/init.mjs bundle [skip ci]"
-                  file_pattern: "cli/dist/init.mjs"
+                  commit_message: "chore(cli): update dist/main.mjs bundle [skip ci]"
+                  file_pattern: "dist/main.mjs"
