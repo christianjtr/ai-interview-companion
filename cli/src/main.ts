@@ -1,8 +1,8 @@
-import { intro, outro, select, text, spinner, isCancel, cancel } from '@clack/prompts';
+import { intro, outro, select, text, spinner, isCancel, cancel, note } from '@clack/prompts';
 import pc from 'picocolors';
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import pkg from '../../package.json' with { type: 'json' };
+import { inferCodebase, inferKind, type Codebase, type Kind } from './assess.js';
+import { enable } from './enable.js';
 
 async function run() {
     const args = process.argv.slice(2);
@@ -14,70 +14,141 @@ async function run() {
 
     if (args.includes('-h') || args.includes('--help')) {
         console.log(`
-${pc.bold('INTERVIEW COMPANION')} - Tactical CLI assistant for technical interviews.
+${pc.bold('interview-companion')} — enable the companion in this exercise.
 
 ${pc.bold('USAGE')}
-  $ npx github:christianjtr/interview-companion [flags]
+  $ npx github:christianjtr/interview-companion
 
 ${pc.bold('FLAGS')}
-  -v, --version    Show current version
-  -h, --help       Show help and usage options
+  -v, --version    Show version
+  -h, --help       Show help
 
-${pc.bold('DESCRIPTION')}
-  Initializes a local sandbox in .interview-companion/ with custom session parameters 
-  (Kind × Timebox) and sets up AI agent guidance for your interview.
+Writes .interview-companion/ (AGENTS.md, PLAYBOOK.md, SESSION.md).
+Writes a root AGENTS.md pointer only if that file is missing.
+Does not overwrite an existing AGENTS.md.
 `);
         process.exit(0);
     }
 
-    intro(pc.bgCyan(pc.black(' [◆] SHEIKAH PROTOCOL ──▶ INTERVIEW COMPANION ')));
+    intro('Interview companion');
+
+    const cwd = process.cwd();
+    const proposedCodebase = await inferCodebase(cwd);
+    const proposedKind = await inferKind(cwd);
+
+    const codebase = await select({
+        message: 'Project type?',
+        initialValue: proposedCodebase.value,
+        options: [
+            {
+                value: 'existing' satisfies Codebase,
+                label: 'Existing codebase',
+                hint:
+                    proposedCodebase.value === 'existing'
+                        ? proposedCodebase.evidence
+                        : 'read before changing',
+            },
+            {
+                value: 'greenfield' satisfies Codebase,
+                label: 'Greenfield',
+                hint:
+                    proposedCodebase.value === 'greenfield'
+                        ? proposedCodebase.evidence
+                        : 'new project',
+            },
+        ],
+    });
+
+    if (isCancel(codebase)) {
+        cancel('Stopped. Nothing was written.');
+        process.exit(0);
+    }
 
     const kind = await select({
-        message: 'Which exercise type are you setting up?',
+        message: 'What is the assessment?',
+        ...(proposedKind ? { initialValue: proposedKind.value } : {}),
         options: [
-            { value: 'feature', label: 'Feature', hint: '8 phases · Vertical slice approach' },
-            { value: 'bug', label: 'Bug', hint: 'Recon + failing check first' },
-            { value: 'review', label: 'Code Review', hint: 'REVIEW phase only · SAFETY guardrails' },
-            { value: 'design', label: 'System Design', hint: 'Phases 1–4 · Architecture only (no build)' }
+            {
+                value: 'feature' satisfies Kind,
+                label: 'Feature',
+                hint: '8 phases · vertical slice',
+            },
+            {
+                value: 'bug' satisfies Kind,
+                label: 'Bug',
+                hint: 'reproduce first',
+            },
+            {
+                value: 'review' satisfies Kind,
+                label: 'Review',
+                hint: 'REVIEW only · SAFETY first',
+            },
+            {
+                value: 'design' satisfies Kind,
+                label: 'Design',
+                hint: 'phases 1–4 · do not build',
+            },
         ],
     });
 
     if (isCancel(kind)) {
-        cancel('Setup aborted. Human authority preserved.');
+        cancel('Stopped. Nothing was written.');
         process.exit(0);
     }
 
     const timebox = await text({
-        message: 'What is the session timebox?',
+        message: 'Timebox?',
         placeholder: '45m',
         defaultValue: '45m',
         validate(value) {
-            if (!value?.trim()) return 'Timebox is required to frame session boundaries.';
+            if (!value?.trim()) {
+                return 'Timebox is required.';
+            }
             return undefined;
         },
     });
 
     if (isCancel(timebox)) {
-        cancel('Setup aborted. Human authority preserved.');
+        cancel('Stopped. Nothing was written.');
         process.exit(0);
     }
 
+    const assessment = [
+        `codebase: ${proposedCodebase.evidence}.`,
+        proposedKind
+            ? `kind: ${proposedKind.evidence}.`
+            : 'kind: no README signal; candidate selected.',
+        kind !== proposedKind?.value && proposedKind
+            ? `candidate chose ${kind} instead of ${proposedKind.value}.`
+            : '',
+    ]
+        .filter(Boolean)
+        .join(' ');
+
     const s = spinner();
-    s.start('Initializing sandbox in .interview-companion/...');
+    s.start('Writing .interview-companion/');
 
-    const targetDir = path.join(process.cwd(), '.interview-companion');
-    await fs.mkdir(targetDir, { recursive: true });
+    const { wrotePointer } = await enable(cwd, {
+        kind,
+        codebase,
+        timebox: String(timebox).trim(),
+        assessment,
+    });
 
-    await new Promise((res) => setTimeout(res, 600));
+    s.stop('Companion enabled.');
 
-    s.stop('Companion deployed successfully in .interview-companion/');
+    if (wrotePointer) {
+        note('No AGENTS.md was present. Wrote a pointer at ./AGENTS.md.', 'Root');
+    } else {
+        note('Left existing AGENTS.md untouched.', 'Root');
+    }
 
     outro(
-        pc.green(`Session ready [Kind: ${kind.toString().toUpperCase()} | Timebox: ${timebox}]. You lead. The agent accelerates.`)
+        `kind ${kind} · ${codebase} · ${String(timebox).trim()}. You lead. The agent accelerates.`,
     );
 }
 
-run().catch((err) => {
-    console.error(pc.red('An error occurred during initialization:'), err);
+run().catch((err: unknown) => {
+    console.error(err instanceof Error ? err.message : err);
     process.exit(1);
 });
