@@ -29,7 +29,7 @@
         "build": "esbuild cli/src/main.ts --bundle --platform=node --format=esm --outfile=dist/main.mjs --minify --banner:js=\"#!/usr/bin/env node\"",
         "typecheck": "tsc --noEmit -p cli/src/tsconfig.json",
         "test": "vitest run",
-        "verify": "pnpm run typecheck && pnpm run test && pnpm run build"
+        "verify": "pnpm run typecheck && pnpm run build && pnpm run test"
     },
     "keywords": [
         "cli",
