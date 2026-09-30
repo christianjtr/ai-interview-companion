@@ -13,16 +13,21 @@
         "url": "https://github.com/christianjtr/interview-companion/issues"
     },
     "type": "module",
-    "main": "./dist/main.ts",
+    "main": "./dist/main.mjs",
     "bin": {
-        "interview-companion": "./dist/cli/main.mjs"
+        "interview-companion": "./dist/main.mjs"
     },
+    "files": [
+        "dist",
+        "playbooks",
+        "deploy"
+    ],
     "scripts": {
         "dev": "tsx cli/src/main.ts",
         "dev:watch": "tsx watch cli/src/main.ts",
         "start": "node dist/main.mjs",
         "build": "esbuild cli/src/main.ts --bundle --platform=node --format=esm --outfile=dist/main.mjs --minify --banner:js=\"#!/usr/bin/env node\"",
-        "typecheck": "tsc --noEmit",
+        "typecheck": "tsc --noEmit -p cli/src/tsconfig.json",
         "test": "vitest run",
         "verify": "pnpm run typecheck && pnpm run test && pnpm run build"
     },
