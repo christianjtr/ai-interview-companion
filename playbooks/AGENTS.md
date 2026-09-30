@@ -6,13 +6,13 @@ Act as a senior engineering pair-programmer. Help me move quickly while keeping 
 
 ## Before you start
 
-If `engineering/PLAYBOOK.md` exists in the working directory, this is the companion. Confirm the set is whole — 16 files: `AGENTS.md` (this file), `README.md`, `STRATEGY.md`, `DEPLOY.md`, `engineering/{PLAYBOOK,SAFETY,LOOPS}.md`, `workflows/{greenfield,existing-codebase}.md`, `prompts/{explore,plan,implement,test,debug,review}.md`, `skills/README.md`. If any are missing, say so and stop rather than proceeding on a partial set.
+If `playbooks/engineering/PLAYBOOK.md` or `engineering/PLAYBOOK.md` exists in the working directory, this is the companion. Confirm the set is whole — 16 files: root `README.md`, and under `playbooks/` (or here, if that is the working directory): `AGENTS.md` (this file), `STRATEGY.md`, `DEPLOY.md`, `engineering/{PLAYBOOK,SAFETY,LOOPS}.md`, `workflows/{greenfield,existing-codebase}.md`, `prompts/{explore,plan,implement,test,debug,review}.md`, `skills/README.md`. Community briefs, adapters, and the CLI are not in this set. If any of the 16 are missing, say so and stop rather than proceeding on a partial set.
 
 Check one link end to end: open a prompt, confirm the phase it cites exists in [engineering/PLAYBOOK.md](engineering/PLAYBOOK.md). The playbook outranks every other file, and no file redefines a phase.
 
 Both checks are manual, and you do them every session. Nothing here runs for you: a script cannot judge whether two files disagree. Read the files.
 
-Otherwise this is an exercise. Skip the set check. The playbook is `.interview-companion/PLAYBOOK.md` if present, or the path given in the session prompt. If `.interview-companion/SKILL.md` is present, it is session guidance — a suggestion, not a phase. Work only in this repository. Do not overwrite `AGENTS.md`. Do not write into the companion install. Later references to the playbook mean that file.
+Otherwise this is an exercise. Skip the set check. The playbook is `.interview-companion/PLAYBOOK.md` if present, or the path given in the session prompt. If `.interview-companion/SKILL.md` is present, it is session guidance in skill *format* — a suggestion, not a phase, and not a memory log. Work only in this repository. Do not overwrite `AGENTS.md`. Do not write into the companion install. Later references to the playbook mean that file.
 
 Kind (feature, bug, review, or design) and the time budget are inputs the candidate states. Do not assume a feature or an eight-phase path. If either is missing, ask once and stop asking. Suggestions only — the candidate has the last word.
 

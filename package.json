@@ -13,14 +13,18 @@
         "url": "https://github.com/christianjtr/interview-companion/issues"
     },
     "type": "module",
-    "main": "index.js",
+    "main": "./dist/main.ts",
     "bin": {
-        "interview-companion": "./dist/cli/init.mjs"
+        "interview-companion": "./dist/cli/main.mjs"
     },
     "scripts": {
-        "build": "esbuild cli/src/init.ts --bundle --platform=node --format=esm --outfile=dist/init.mjs --minify --banner:js=\"#!/usr/bin/env node\"",
+        "dev": "tsx cli/src/main.ts",
+        "dev:watch": "tsx watch cli/src/main.ts",
+        "start": "node dist/main.mjs",
+        "build": "esbuild cli/src/main.ts --bundle --platform=node --format=esm --outfile=dist/main.mjs --minify --banner:js=\"#!/usr/bin/env node\"",
         "typecheck": "tsc --noEmit",
-        "test": "echo \"Error: no test specified\" && exit 1"
+        "test": "vitest run",
+        "verify": "pnpm run typecheck && pnpm run test && pnpm run build"
     },
     "keywords": [
         "cli",
@@ -41,6 +45,8 @@
         "@types/node": "^26.6.3",
         "esbuild": "^0.28.2",
         "picocolors": "^1.1.1",
-        "typescript": "^7.0.2"
+        "tsx": "^4.23.15",
+        "typescript": "^7.0.2",
+        "vitest": "^5.0.2"
     }
 }

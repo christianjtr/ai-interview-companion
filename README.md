@@ -16,7 +16,7 @@ In a time-boxed, monitored interview, raw AI speed is a trap. Without process di
   AI on, watched.                nothing to demonstrate      + clear trade-offs to present
 ```
 
-You will not finish. This is not the deliverable. If this directory is not the exercise, [enable the companion](DEPLOY.md) first.
+You will not finish. This is not the deliverable. If this directory is not the exercise, [enable the companion](playbooks/DEPLOY.md) first.
 
 ## What it is
 
@@ -50,7 +50,7 @@ Not all technical interviews follow the same execution path. This matrix maps th
   design                   phases 1–4, slice is the design    phases 1–4, do not build
 ```
 
-Treat the slice as a hypothesis — the cheapest check that could disprove it. For a bug, that check is the reproduction. Full reasoning in [STRATEGY.md](STRATEGY.md).
+Treat the slice as a hypothesis — the cheapest check that could disprove it. For a bug, that check is the reproduction. Full reasoning in [STRATEGY.md](playbooks/STRATEGY.md).
 
 ## The shape of a session
 
@@ -71,7 +71,7 @@ Treat the slice as a hypothesis — the cheapest check that could disprove it. F
 > [!TIP]
 > **Key Session Rules**
 > * **Read-only phases**: `EXPLORE` and `PLAN` must remain read-only. Do not write or generate implementation code until you enter `IMPLEMENT`.
-> * **Escalation path**: When stuck in a bug or failing test, transition to `DEBUG`. If unresolved within 2 attempts, consult [LOOPS.md](LOOPS.md) to document trade-offs. Stopping with documented reasoning is a valid Senior deliverable.
+> * **Escalation path**: When stuck in a bug or failing test, transition to `DEBUG`. If unresolved within 2 attempts, consult [LOOPS.md](playbooks/engineering/LOOPS.md) to document trade-offs. Stopping with documented reasoning is a valid Senior deliverable.
 
 ## Start
 
@@ -91,10 +91,10 @@ Select your entry point based on the target repository and the exercise type:
 > [!NOTE]
 > **Workflow Quick Reference**
 > 
-> * `Deployment`: [DEPLOY.md](DEPLOY.md)
-> * `Workflows`: [greenfield](workflows/greenfield.md) · [existing codebase](workflows/existing-codebase.md)
-> * `Phases`: [explore](prompts/explore.md) · [plan](prompts/plan.md) · [implement](prompts/implement.md) · [validate](prompts/test.md) · [debug](prompts/debug.md) · [review](prompts/review.md)
-> * `Guardrails`: [SAFETY](engineering/SAFETY.md)
+> * `Deployment`: [DEPLOY.md](playbooks/DEPLOY.md)
+> * `Workflows`: [greenfield](playbooks/workflows/greenfield.md) · [existing codebase](playbooks/workflows/existing-codebase.md)
+> * `Phases`: [explore](playbooks/prompts/explore.md) · [plan](playbooks/prompts/plan.md) · [implement](playbooks/prompts/implement.md) · [validate](playbooks/prompts/test.md) · [debug](playbooks/prompts/debug.md) · [review](playbooks/prompts/review.md)
+> * `Guardrails`: [SAFETY](playbooks/engineering/SAFETY.md)
 
 ## The budget
 
