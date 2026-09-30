@@ -1,5 +1,4 @@
-import { readdir, readFile } from 'node:fs/promises';
-import path from 'node:path';
+import { readdir } from 'node:fs/promises';
 
 export type Kind = 'feature' | 'bug' | 'review' | 'design';
 export type Codebase = 'greenfield' | 'existing';
@@ -50,35 +49,4 @@ export async function inferCodebase(
         return { value: 'greenfield', evidence: 'empty working directory' };
     }
     return { value: 'existing', evidence: 'working directory is not empty' };
-}
-
-export async function inferKind(cwd: string): Promise<{ value: Kind; evidence: string } | null> {
-    const readme = await readReadme(cwd);
-    if (!readme) {
-        return null;
-    }
-    if (/\breview\b/i.test(readme)) {
-        return { value: 'review', evidence: 'README mentions review' };
-    }
-    if (/\b(bug|reproduc|hotfix|fix the)\b/i.test(readme)) {
-        return { value: 'bug', evidence: 'README looks like a bug' };
-    }
-    if (/\b(system design|architecture interview|design a )\b/i.test(readme)) {
-        return { value: 'design', evidence: 'README looks like design' };
-    }
-    if (/\b(feature|implement|build a )\b/i.test(readme)) {
-        return { value: 'feature', evidence: 'README looks like a feature' };
-    }
-    return null;
-}
-
-async function readReadme(cwd: string): Promise<string | null> {
-    for (const name of ['README.md', 'readme.md', 'README']) {
-        try {
-            return await readFile(path.join(cwd, name), 'utf8');
-        } catch {
-            continue;
-        }
-    }
-    return null;
 }

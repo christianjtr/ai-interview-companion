@@ -1,8 +1,9 @@
 import { intro, outro, select, text, spinner, isCancel, cancel, note } from '@clack/prompts';
 import pc from 'picocolors';
 import pkg from '../../package.json' with { type: 'json' };
-import { inferCodebase, inferKind, type Codebase, type Kind } from './assess.js';
-import { enable } from './enable.js';
+import { inferCodebase, type Codebase, type Kind } from './assess.js';
+import { enable, readSession } from './enable.js';
+import { ACTIVATION_PROMPT, parseTimebox } from './session.js';
 
 async function run() {
     const args = process.argv.slice(2);
@@ -20,21 +21,36 @@ ${pc.bold('USAGE')}
   $ npx github:christianjtr/interview-companion
 
 ${pc.bold('FLAGS')}
-  -v, --version    Show version
-  -h, --help       Show help
+  -v, --version     Show version
+  -h, --help        Show help
+  --reset-session  Start a new session, replacing saved notes after the wizard
 
-Writes .interview-companion/ (AGENTS.md, PLAYBOOK.md, SESSION.md).
+Writes self-contained guidance and SESSION.md under .interview-companion/.
 Writes a root AGENTS.md pointer only if that file is missing.
-Does not overwrite an existing AGENTS.md.
+Preserves an existing AGENTS.md and resumes saved sessions by default.
+Setup does not start a timer. Paste the activation prompt into your agent afterward.
 `);
         process.exit(0);
+    }
+
+    const unknown = args.filter((arg) => arg !== '--reset-session');
+    if (unknown.length > 0) {
+        throw new Error(`Unknown argument: ${unknown.join(' ')}. Use --help for usage.`);
     }
 
     intro('Interview companion');
 
     const cwd = process.cwd();
+    const resetSession = args.includes('--reset-session');
+    if (!resetSession && (await readSession(cwd)) !== undefined) {
+        const result = await enable(cwd);
+        finish(result);
+        return;
+    }
+    if (resetSession) {
+        note('Completing this wizard replaces SESSION.md, including saved notes. Cancel to keep them.', 'New session');
+    }
     const proposedCodebase = await inferCodebase(cwd);
-    const proposedKind = await inferKind(cwd);
 
     const codebase = await select({
         message: 'Project type?',
@@ -66,12 +82,11 @@ Does not overwrite an existing AGENTS.md.
 
     const kind = await select({
         message: 'What is the assessment?',
-        ...(proposedKind ? { initialValue: proposedKind.value } : {}),
         options: [
             {
                 value: 'feature' satisfies Kind,
                 label: 'Feature',
-                hint: '8 phases · vertical slice',
+                hint: 'small complete outcome · verify early',
             },
             {
                 value: 'bug' satisfies Kind,
@@ -81,12 +96,12 @@ Does not overwrite an existing AGENTS.md.
             {
                 value: 'review' satisfies Kind,
                 label: 'Review',
-                hint: 'REVIEW only · SAFETY first',
+                hint: 'prioritized findings · no implementation',
             },
             {
                 value: 'design' satisfies Kind,
                 label: 'Design',
-                hint: 'phases 1–4 · do not build',
+                hint: 'contracts and trade-offs · no implementation',
             },
         ],
     });
@@ -96,13 +111,15 @@ Does not overwrite an existing AGENTS.md.
         process.exit(0);
     }
 
+    const defaultTimebox = '45m';
     const timebox = await text({
-        message: 'Timebox?',
-        placeholder: '45m',
-        defaultValue: '45m',
+        message: 'Time budget? (setup does not start the timer)',
+        placeholder: defaultTimebox,
+        defaultValue: defaultTimebox,
         validate(value) {
-            if (!value?.trim()) {
-                return 'Timebox is required.';
+            // Clack validates the raw input before applying defaultValue.
+            if (parseTimebox(value || defaultTimebox) === undefined) {
+                return 'Enter a positive whole-minute duration, e.g. 45m, 90, or 1h 30m.';
             }
             return undefined;
         },
@@ -112,40 +129,50 @@ Does not overwrite an existing AGENTS.md.
         cancel('Stopped. Nothing was written.');
         process.exit(0);
     }
+    const minutes = parseTimebox(timebox || defaultTimebox);
+
+    const brief = await text({
+        message: 'Exercise brief? (optional; you can paste it into your agent later)',
+        placeholder: 'The requested outcome and any acceptance criteria',
+    });
+    if (isCancel(brief)) {
+        cancel('Stopped. Nothing was written.');
+        process.exit(0);
+    }
 
     const assessment = [
-        `codebase: ${proposedCodebase.evidence}.`,
-        proposedKind
-            ? `kind: ${proposedKind.evidence}.`
-            : 'kind: no README signal; candidate selected.',
-        kind !== proposedKind?.value && proposedKind
-            ? `candidate chose ${kind} instead of ${proposedKind.value}.`
-            : '',
-    ]
-        .filter(Boolean)
-        .join(' ');
+        `Codebase suggestion: ${proposedCodebase.value} (${proposedCodebase.evidence}); candidate selected ${codebase}.`,
+        `Exercise kind: ${kind}, selected by the candidate.`,
+    ].join(' ');
 
     const s = spinner();
     s.start('Writing .interview-companion/');
 
-    const { wrotePointer } = await enable(cwd, {
+    const result = await enable(cwd, {
         kind,
         codebase,
-        timebox: String(timebox).trim(),
+        timebox: `${minutes}m`,
         assessment,
-    });
+        brief,
+    }, { resetSession });
 
-    s.stop('Companion enabled.');
+    s.stop('Companion files ready.');
+    note(`${kind} · ${codebase} · ${minutes}m. The agent will adapt the plan to your brief.`, 'Session');
+    finish(result);
+}
 
+function finish({ wrotePointer, preservedSession }: { wrotePointer: boolean; preservedSession: boolean }) {
+    if (preservedSession) {
+        note('Resuming saved settings and notes. Guidance refreshed. Use --reset-session to start over.', 'Session');
+    }
     if (wrotePointer) {
         note('No AGENTS.md was present. Wrote a pointer at ./AGENTS.md.', 'Root');
     } else {
-        note('Left existing AGENTS.md untouched.', 'Root');
+        note('Existing AGENTS.md preserved. Paste the prompt below to load the companion explicitly.', 'Root');
     }
 
-    outro(
-        `kind ${kind} · ${codebase} · ${String(timebox).trim()}. You lead. The agent accelerates.`,
-    );
+    note(ACTIVATION_PROMPT, 'Next: paste into your coding agent');
+    outro('Ready for activation. Confirm the agent names the saved kind, budget, and playbook path.');
 }
 
 run().catch((err: unknown) => {
