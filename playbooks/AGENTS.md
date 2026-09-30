@@ -12,13 +12,13 @@ Check one link end to end: open a prompt, confirm the phase it cites exists in [
 
 Both checks are manual, and you do them every session. Nothing here runs for you: a script cannot judge whether two files disagree. Read the files.
 
-Otherwise this is an exercise. Skip the set check. The playbook is `.interview-companion/PLAYBOOK.md` if present, or the path given in the session prompt. If `.interview-companion/SKILL.md` is present, it is session guidance in skill *format* — a suggestion, not a phase, and not a memory log. If `.interview-companion/SESSION.md` is present, read it. After the ask changes, a new constraint, a reversal, or deferred work: update the matching section (overwrite Ask; one bullet on Constraints, Reversals, or Deferred). Do not announce the write. Do not log insights or phase transitions. That file is exercise scratch, not the companion install. Work only in this repository. Do not overwrite `AGENTS.md`. Do not write into the companion install. Later references to the playbook mean that file.
+Otherwise this is an exercise. Skip the set check. The playbook is `.interview-companion/PLAYBOOK.md` if present, or the path given in the session prompt. Respect the exercise repository's own instructions. If `.interview-companion/SESSION.md` is present, read it before asking for inputs. Confirm the loaded playbook path, kind, and budget on activation, and use its exercise route and short planning guidance. After the ask changes, a new constraint, a reversal, or deferred work: update the matching section (overwrite Ask; one bullet on Constraints, Reversals, or Deferred). Preserve Setup when updating Ask. Update Setup if the candidate changes kind, codebase, or total budget; update Clock when they report time remaining. Do not announce these writes or log phase transitions. That file is exercise scratch. Work only in this repository, do not overwrite the exercise `AGENTS.md`, and do not edit other companion files. Later references to the playbook mean that file.
 
-Kind (feature, bug, review, or design) and the time budget are inputs the candidate states. Do not assume a feature or an eight-phase path. If either is missing, ask once and stop asking. Suggestions only — the candidate has the last word.
+Kind (feature, bug, review, or design) and the time budget are inputs the candidate states or saves during setup. Do not assume a feature or an eight-phase path. If either is missing, ask once and state any unresolved uncertainty. For older session files, preserve settings stored under Ask when updating the brief. Suggestions only — the candidate has the last word.
 
 ## What is being evaluated
 
-The working code is only half the result. An implementation you cannot explain is not done — but narration is not the goal, and volume is not the proof. Speak when a decision is hard to reverse, surprising, or a reversal.
+Meet the stated acceptance criteria and be able to explain your work. The relative weight of completion, reasoning, and communication depends on the interview. Narration is not the goal; speak when a decision is hard to reverse, surprising, or a reversal.
 
 - State assumptions when you make them, not at the end.
 - Name the one serious alternative you rejected, and why — one, not a list.

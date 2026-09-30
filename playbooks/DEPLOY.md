@@ -1,88 +1,88 @@
 # Enabling the Companion
 
-Use this when the exercise is not this repository. Pre-timer. You should not be reading this during the exercise.
+Set up in the exercise directory before the interview timer starts. Use an interview format that permits AI assistance.
 
-The companion is local to the exercise and is not part of the deliverable. Never overwrite the exercise `AGENTS.md` — that file may already be the company's. Never copy this repository's tree into the exercise.
+## Install and activate
 
-From the exercise directory:
+With Node.js 24 LTS and npm installed:
 
 ```bash
 npx github:christianjtr/interview-companion
 ```
 
-The wizard asks for timebox, project type (greenfield or existing), and assessment (feature, bug, review, design). It proposes codebase and kind from the working directory; you confirm.
+The wizard suggests the project type from the directory; you confirm it, choose the exercise kind, and enter a time budget. An optional brief gives the agent the actual task and acceptance criteria. Otherwise, paste the task into your agent after setup.
+
+The CLI prints an activation prompt. **Paste it into your coding agent even if files were successfully installed.** An existing root `AGENTS.md` is preserved, and agents differ in how they discover instructions.
+
+The prompt asks the agent to read:
+
+```text
+.interview-companion/AGENTS.md
+.interview-companion/PLAYBOOK.md
+.interview-companion/SESSION.md
+```
+
+Check the reply: it should name the saved kind, codebase, budget, and playbook path. If the task is known, it should propose a small useful outcome, first proof, and handoff window for that exercise. If details are missing, it should ask. Confirm or adjust that proposal before implementation.
+
+An acknowledgment confirms the agent read the guidance; continue checking its actual behavior. A review or design session should not start generating implementation code unless requested.
 
 ## What lands in the exercise
 
-| Source | Destination |
-| --- | --- |
-| `playbooks/AGENTS.md` | `<exercise>/.interview-companion/AGENTS.md` |
-| `playbooks/engineering/PLAYBOOK.md` | `<exercise>/.interview-companion/PLAYBOOK.md` |
-| `deploy/templates/SESSION.md` | `<exercise>/.interview-companion/SESSION.md` |
-| pointer (only if missing) | `<exercise>/AGENTS.md` |
+```text
+.interview-companion/
+  AGENTS.md          pairing and session rules
+  PLAYBOOK.md        exercise routes, budget guidance, and phases
+  SAFETY.md          repository safety reference, opened when needed
+  LOOPS.md           debugging and backoff reference
+  skills/README.md   optional stack-guidance rules
+  SESSION.md         task, settings, clock updates, and notes
+```
 
-The copies under `.interview-companion/` are the contract, the playbook, and session scratch (`SESSION.md`). `SESSION.md` is not a skill and not a memory log — the agent updates it when the ask, a constraint, a reversal, or deferred work changes. If the exercise had no `AGENTS.md`, a short pointer is written so agents that follow the [AGENTS.md](https://agents.md) convention load the companion. If `AGENTS.md` already exists, it is left untouched.
+The installer rewrites relative links to work inside this directory. Runtime guidance needs no original install path or network access. No technology skill is bundled or required.
 
-[SAFETY.md](engineering/SAFETY.md) and [LOOPS.md](engineering/LOOPS.md) stay in this install; open them by path if a phase requires them.
+If the exercise has no root `AGENTS.md`, setup creates a short pointer. If one exists, it remains untouched. The explicit activation prompt works in either case and asks the agent to respect the repository's own instructions.
 
-## Enable — you can write files
+The CLI appends `.interview-companion/` to an existing `.gitignore` once. It does not create a `.gitignore`. The companion is preparation material rather than the exercise deliverable: review Git changes before submission, including any generated root pointer.
 
-The wizard above is the path. Manual equivalent:
+## Resume or start over
+
+Run the same command again to refresh guidance and preserve the entire existing `SESSION.md`, including older-format sessions. No wizard is needed on resume.
+
+To deliberately replace the session:
 
 ```bash
-mkdir -p <exercise>/.interview-companion
-cp <companion>/playbooks/AGENTS.md <exercise>/.interview-companion/AGENTS.md
-cp <companion>/playbooks/engineering/PLAYBOOK.md <exercise>/.interview-companion/PLAYBOOK.md
-cp <companion>/deploy/templates/SESSION.md <exercise>/.interview-companion/SESSION.md
+npx github:christianjtr/interview-companion --reset-session
 ```
 
-Write `<exercise>/AGENTS.md` only when that path does not exist — a pointer to `.interview-companion/AGENTS.md` and `.interview-companion/PLAYBOOK.md`. Never overwrite.
+This starts a new wizard. Completing it replaces the task, settings, and notes; cancelling leaves the old session intact. A reset still preserves the exercise's root `AGENTS.md`.
 
-If `<exercise>/.gitignore` already exists, append:
+During work, the agent updates the relevant session section when the task, settings, constraint, decision reversal, deferred work, or reported time remaining changes. It does not keep a transcript or start an automatic clock. Give a time update when it matters, such as “15 minutes remain; let's prepare the demo in 10.”
 
-```
-.interview-companion/
-```
+## When you cannot write setup files
 
-Do not create a `.gitignore`.
+Use a local checkout of the companion and open the exercise as your agent's working directory. Paste this, replacing the placeholders:
 
-Open the exercise as the working directory, not this install. If the companion did not load, paste:
-
-```
-Read .interview-companion/AGENTS.md.
-The playbook is .interview-companion/PLAYBOOK.md.
-If .interview-companion/SESSION.md exists, read it.
-Work only in this repository. Do not overwrite AGENTS.md. Do not write into the companion install.
-```
-
-## Enable — you cannot write files
-
-Change nothing in the exercise. Open it as the working directory. Paste:
-
-```
-Read <companion>/playbooks/AGENTS.md. Follow the playbook at <companion>/playbooks/engineering/PLAYBOOK.md.
-Repository under test: /path/to/exercise. Work only in that path.
-Do not overwrite AGENTS.md. Do not copy companion files into the exercise. Do not write into the companion install.
+```text
+Read <companion>/playbooks/AGENTS.md and
+<companion>/playbooks/engineering/PLAYBOOK.md.
+Exercise repository: <exercise>.
+Kind: <feature, bug, review, or design>. Codebase: <existing or greenfield>.
+Time budget: <duration>. Task and acceptance criteria: <brief>.
+Respect the exercise's instructions and work only there.
+Do not copy or change companion files or overwrite AGENTS.md.
+Confirm the loaded path and settings, then propose the smallest useful outcome,
+first proof, and handoff window. Wait for confirmation before implementation.
+Setup has not started the timer; I will provide time remaining.
 ```
 
-Zero footprint. `AGENTS.md` is read from the companion path, so its boundaries are in effect without landing files in the exercise. There is no `SESSION.md`.
-
-## What not to copy
-
-Do not overwrite `AGENTS.md` at the exercise root. Do not copy `prompts/`, `workflows/`, `skills/`, `community/`, or this file into the exercise. Shipping them in a deliverable signals that the agent drove the work rather than supporting it. Do not add `.cursorrules` or overwrite `CLAUDE.md`.
-
-## Skills
-
-Resolve whatever skill the target stack needs before the exercise, per [skills/README.md](skills/README.md). Never install one during it.
-
-## Verify it loaded
-
-Ask: `Which playbook phase are you in, and which file did you take it from?` A correct answer names a phase in `PLAYBOOK.md` and its path (`.interview-companion/PLAYBOOK.md` or the companion install). If the agent assumed a feature without being told the kind, the companion did not take.
+This mode creates no setup files and has no session scratch. State separately if the exercise itself must also remain read-only. The referenced local companion checkout must remain available to the agent.
 
 ## Cleanup
 
+From the exercise directory, once you no longer need the session notes:
+
 ```bash
-rm -r <exercise>/.interview-companion
+rm -r .interview-companion
 ```
 
-If you added the pointer `AGENTS.md` (the exercise had none), remove that file too. Then confirm nothing was written inside the companion install, and that a pre-existing exercise `AGENTS.md` is untouched.
+Remove the root `AGENTS.md` only if setup created it and it still contains just the generated pointer. Remove the added `.interview-companion/` ignore entry if you no longer need it. Preserve company instructions and any later user changes.
