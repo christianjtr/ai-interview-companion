@@ -2,6 +2,7 @@ import { readdir } from 'node:fs/promises';
 
 export type Kind = 'feature' | 'bug' | 'review' | 'design';
 export type Codebase = 'greenfield' | 'existing';
+export type CodebaseSuggestion = { value: Codebase | undefined; evidence: string };
 
 const IGNORED_ENTRIES = new Set([
     '.git',
@@ -59,7 +60,7 @@ const SOURCE_FILE = /\.(?:c|cc|cpp|cs|go|java|js|jsx|kt|php|py|rb|rs|scala|swift
 
 export async function inferCodebase(
     cwd: string,
-): Promise<{ value: Codebase | undefined; evidence: string }> {
+): Promise<CodebaseSuggestion> {
     let entries: string[];
     try {
         entries = await readdir(cwd);

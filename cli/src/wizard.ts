@@ -1,76 +1,47 @@
-import { cancel, isCancel, note, outro, select, spinner, text } from '@clack/prompts';
-import { inferCodebase, type Codebase, type Kind } from './exercise';
+import {
+    CANCEL_SYMBOL,
+    cancel,
+    isCancel,
+    note,
+    outro,
+    select,
+    spinner,
+    text,
+    type SelectOptions,
+} from '@clack/prompts';
+import { inferCodebase, type Codebase, type CodebaseSuggestion, type Kind } from './exercise';
 import { enable, type SessionInput } from './enable';
 import { ACTIVATION_PROMPT } from './setup';
 import { parseTimebox } from './timebox';
 
 const DEFAULT_TIMEBOX = '45m';
 
-export async function runSetupWizard(cwd: string, resetSession: boolean): Promise<void> {
-    if (resetSession) {
-        note('Completing this wizard replaces SESSION.md, including saved notes. Cancel to keep them.', 'New session');
+function requireAnswer<T>(answer: T | typeof CANCEL_SYMBOL): T {
+    if (isCancel(answer)) {
+        cancel('Stopped. Nothing was written.');
+        process.exit(0);
     }
 
-    const suggestion = await inferCodebase(cwd);
-    const codebase = await selectCodebase(suggestion);
-    if (isCancel(codebase)) return stopWizard();
+    return answer;
+}
 
-    const kind = await selectKind();
-    if (isCancel(kind)) return stopWizard();
-
-    const timebox = await askTimebox();
-    if (isCancel(timebox)) return stopWizard();
-
-    const brief = await askForContext();
-    if (isCancel(brief)) return stopWizard();
-
-    const session: SessionInput = {
-        kind,
-        codebase,
-        timebox: `${parseTimebox(timebox || DEFAULT_TIMEBOX)}m`,
-        assessment: [
-            `Codebase suggestion: ${suggestion.value ?? 'unknown'} (${suggestion.evidence}); candidate selected ${codebase}.`,
-            `Exercise kind: ${kind}, selected by the candidate.`,
-        ].join(' '),
-        brief,
+async function selectCodebase(suggestion: CodebaseSuggestion) {
+    const prompt: SelectOptions<Codebase> = {
+        message: `Project type? (${suggestion.evidence})`,
+        options: [
+            { value: 'existing', label: 'Existing codebase', hint: 'read before changing' },
+            { value: 'greenfield', label: 'Greenfield', hint: 'start a new project' },
+        ],
     };
 
-    const progress = spinner();
-    progress.start('Writing .interview-companion/');
-    const result = await enable(cwd, session, { resetSession });
-    progress.stop('Companion files ready.');
-    note(
-        `${kind} · ${codebase} · ${session.timebox}. The agent will use your brief to establish the smallest useful outcome.`,
-        'Session',
-    );
-    finishSetup(result);
+    if (suggestion.value !== undefined) {
+        prompt.initialValue = suggestion.value;
+    }
+
+    return select(prompt);
 }
 
-async function selectCodebase(
-    suggestion: Awaited<ReturnType<typeof inferCodebase>>,
-): Promise<Awaited<ReturnType<typeof select<Codebase>>>> {
-    return select({
-        message:
-            suggestion.value === undefined
-                ? `Project type? (${suggestion.evidence}; choose manually)`
-                : 'Project type?',
-        ...(suggestion.value === undefined ? {} : { initialValue: suggestion.value }),
-        options: [
-            {
-                value: 'existing' satisfies Codebase,
-                label: 'Existing codebase',
-                hint: suggestion.value === 'existing' ? suggestion.evidence : 'read before changing',
-            },
-            {
-                value: 'greenfield' satisfies Codebase,
-                label: 'Greenfield',
-                hint: suggestion.value === 'greenfield' ? suggestion.evidence : 'new project',
-            },
-        ],
-    });
-}
-
-async function selectKind(): Promise<Awaited<ReturnType<typeof select<Kind>>>> {
+async function selectKind() {
     return select({
         message: 'What is the assessment?',
         options: [
@@ -82,7 +53,7 @@ async function selectKind(): Promise<Awaited<ReturnType<typeof select<Kind>>>> {
     });
 }
 
-async function askTimebox(): Promise<Awaited<ReturnType<typeof text>>> {
+async function askTimebox() {
     return text({
         message: 'Time budget? (setup does not start the timer)',
         placeholder: DEFAULT_TIMEBOX,
@@ -91,29 +62,24 @@ async function askTimebox(): Promise<Awaited<ReturnType<typeof text>>> {
             if (parseTimebox(value || DEFAULT_TIMEBOX) === undefined) {
                 return 'Enter a positive whole-minute duration, e.g. 45m, 90, or 1h 30m.';
             }
+
             return undefined;
         },
     });
 }
 
-async function askForContext(): Promise<Awaited<ReturnType<typeof text>>> {
+async function askForContext() {
     return text({
         message: 'Exercise context? (optional; add any notes you want the agent to know)',
-        placeholder: 'The requested outcome and any acceptance criteria',
+        placeholder: 'Ideas, concerns, constraints, any acceptance criteria, or expected outcome',
     });
 }
 
-function stopWizard(): never {
-    cancel('Stopped. Nothing was written.');
-    process.exit(0);
-}
-
-export function finishSetup(
-    result: Awaited<ReturnType<typeof enable>>,
-): void {
+export function finishSetup(result: Awaited<ReturnType<typeof enable>>): void {
     if (result.preservedSession) {
         note('Resuming saved settings and notes. Guidance refreshed. Use --reset-session to start over.', 'Session');
     }
+
     if (result.wrotePointer) {
         note('No AGENTS.md was present. Wrote a pointer at ./AGENTS.md.', 'Root');
     } else {
@@ -122,4 +88,40 @@ export function finishSetup(
 
     note(ACTIVATION_PROMPT, 'Next: paste into your coding agent');
     outro('Ready for activation. Confirm the agent names the saved kind, budget, and playbook path.');
+}
+
+export async function runSetupWizard(cwd: string, resetSession: boolean): Promise<void> {
+    if (resetSession) {
+        note('Completing this wizard replaces SESSION.md, including saved notes. Cancel to keep them.', 'New session');
+    }
+
+    const suggestion = await inferCodebase(cwd);
+    const codebase = requireAnswer(await selectCodebase(suggestion));
+    const kind = requireAnswer(await selectKind());
+    const timebox = requireAnswer(await askTimebox());
+    const context = requireAnswer(await askForContext());
+
+    const session: SessionInput = {
+        kind,
+        codebase,
+        timebox: `${parseTimebox(timebox || DEFAULT_TIMEBOX)}m`,
+        assessment: [
+            `Codebase suggestion: ${suggestion.value ?? 'unknown'} (${suggestion.evidence}); candidate selected ${codebase}.`,
+            `Exercise kind: ${kind}, selected by the candidate.`,
+        ].join(' '),
+        context,
+    };
+
+    const progress = spinner();
+    progress.start('Writing .interview-companion/');
+
+    const result = await enable(cwd, session, { resetSession });
+    progress.stop('Companion files ready.');
+
+    note(
+        `${kind} · ${codebase} · ${session.timebox}. Optional context saved; the agent will use your brief and the interviewer's criteria to identify and establish the smallest useful outcome.`,
+        'Session',
+    );
+
+    finishSetup(result);
 }

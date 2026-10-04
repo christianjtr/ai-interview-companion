@@ -10,7 +10,7 @@ const input: SessionInput = {
     codebase: 'existing',
     timebox: '30m',
     assessment: 'Candidate selected bug in an existing repository.',
-    brief: 'Fix duplicate checkout requests. Acceptance: one order per idempotency key.',
+    context: 'Fix duplicate checkout requests. Acceptance: one order per idempotency key.',
 };
 
 async function exercise(): Promise<string> {
@@ -24,7 +24,7 @@ afterEach(async () => {
 });
 
 describe('enabling the companion', () => {
-    it('installs a self-contained linked context and the actual task', async () => {
+    it('installs linked guidance and saves optional exercise context in the session', async () => {
         const cwd = await exercise();
         expect(await enable(cwd, input)).toEqual({ wrotePointer: true, preservedSession: false });
         const base = path.join(cwd, '.interview-companion');
@@ -43,9 +43,10 @@ describe('enabling the companion', () => {
         expect(session).toContain('kind: bug');
         expect(session).toContain('timebox: 30m');
         expect(session).toContain('first evidence: the cheapest reliable reproduction');
-        expect(session).toContain(input.brief);
-        expect(session).toContain('Not started by setup');
+        expect(session).toContain(input.context);
+        expect(session).not.toContain('{{brief}}');
         expect(session).not.toContain('{{setup}}');
+        expect(session).toContain('Not started by setup');
         expect(await readFile(path.join(cwd, 'AGENTS.md'), 'utf8')).toContain('.interview-companion/SESSION.md');
         // A plain directory remains usable without Git or an existing ignore file.
         await expect(access(path.join(cwd, '.gitignore'))).rejects.toMatchObject({ code: 'ENOENT' });
@@ -72,7 +73,7 @@ describe('enabling the companion', () => {
         await writeFile(path.join(cwd, 'AGENTS.md'), '# Company');
         await enable(cwd, input);
         await writeFile(path.join(cwd, '.interview-companion', 'SESSION.md'), 'Old notes');
-        await enable(cwd, { ...input, kind: 'design', brief: 'Design {{setup}} literally.' }, { resetSession: true });
+        await enable(cwd, { ...input, kind: 'design', context: 'Design {{setup}} literally.' }, { resetSession: true });
         const session = await readSession(cwd);
         expect(session).toContain('kind: design');
         expect(session).toContain('Design {{setup}} literally.');
@@ -82,8 +83,10 @@ describe('enabling the companion', () => {
 
     it('asks the agent for missing task details instead of inventing a slice', async () => {
         const cwd = await exercise();
-        await enable(cwd, { ...input, brief: '' });
-        expect(await readSession(cwd)).toContain('Ask for the exercise and acceptance criteria');
+        await enable(cwd, { ...input, context: '' });
+        const session = await readSession(cwd);
+        expect(session).toContain('Not provided. Ask for the exercise and acceptance criteria before proposing a slice.');
+        expect(session).not.toContain('{{brief}}');
     });
 
     it('rejects an unconfigured new session before writing files', async () => {

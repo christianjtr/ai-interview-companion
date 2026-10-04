@@ -123,7 +123,7 @@ describe('shipped CLI (run build before these tests)', () => {
         ]);
         const session = await readFile(path.join(cwd, '.interview-companion', 'SESSION.md'), 'utf8');
 
-        expect(output).toContain('Existing codebase (found project file package.json)');
+        expect(output).toContain('Project type? (found project file package.json)');
         expect(session).toContain('codebase: greenfield');
         expect(session).toContain(
             'Codebase suggestion: existing (found project file package.json); candidate selected greenfield.',

@@ -8,7 +8,7 @@ export type SessionInput = {
     codebase: Codebase;
     timebox: string;
     assessment: string;
-    brief?: string;
+    context?: string;
 };
 
 export const FIRST_EVIDENCE: Record<Kind, string> = {
@@ -82,7 +82,7 @@ export async function enable(
     if (!preservedSession && session) {
         const values: Record<string, string> = {
             setup: `kind: ${session.kind}\ncodebase: ${session.codebase}\ntimebox: ${session.timebox}\nfirst evidence: ${FIRST_EVIDENCE[session.kind]}\n\n${session.assessment}`,
-            brief: session.brief?.trim() || 'Not provided. Ask for the exercise and acceptance criteria before proposing a slice.',
+            brief: session.context?.trim() || 'Not provided. Ask for the exercise and acceptance criteria before proposing a slice.',
         };
         const content = template.replace(/\{\{(setup|brief)\}\}/g, (_, key: string) => values[key] ?? '');
         await writeFile(path.join(destination, 'SESSION.md'), content, {

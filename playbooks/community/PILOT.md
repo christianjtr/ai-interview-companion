@@ -16,7 +16,7 @@ This is a small usability pilot, not proof that the companion improves hiring ou
 
 ## Baseline
 
-For a 45-minute feature exercise, use this prompt with the same task brief:
+For a 45-minute feature exercise, use this prompt with the same task context
 
 > Help me finish this exercise in 45 minutes. Keep the scope small, verify the hardest behavior early, and reserve time for a demonstration. Follow the acceptance criteria and ask me before reducing scope. I will provide time remaining.
 
@@ -26,14 +26,14 @@ Adjust the stated duration and deliverable for the exercise, identically across 
 
 Measure setup separately from timed work. Record any assistance the facilitator provides; avoid rescuing only one condition.
 
-| Measure | Record |
-| --- | --- |
-| Setup friction | Minutes to a ready agent; confusing steps; facilitator interventions; whether the saved kind and budget loaded correctly. |
-| First useful evidence | Minutes to verified behavior, a reliable reproduction, an evidenced finding, or a concrete design scenario, depending on kind. |
-| Required outcome | Acceptance criteria met, missed, or explicitly renegotiated; important correctness failures. |
-| Explanation | Can the candidate explain the main decision, evidence, and limitation without the agent answering for them? |
-| Process overhead | Repeated instructions, irrelevant phases, unnecessary waiting, and corrections to companion guidance. |
-| Reuse | After both sessions, which setup would the candidate choose for another exercise, and why? If possible, observe that choice on a later session. |
+| Measure               | Record                                                                                                                                          |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Setup friction        | Minutes to a ready agent; confusing steps; facilitator interventions; whether the saved kind and budget loaded correctly.                       |
+| First useful evidence | Minutes to verified behavior, a reliable reproduction, an evidenced finding, or a concrete design scenario, depending on kind.                  |
+| Required outcome      | Acceptance criteria met, missed, or explicitly renegotiated; important correctness failures.                                                    |
+| Explanation           | Can the candidate explain the main decision, evidence, and limitation without the agent answering for them?                                     |
+| Process overhead      | Repeated instructions, irrelevant phases, unnecessary waiting, and corrections to companion guidance.                                           |
+| Reuse                 | After both sessions, which setup would the candidate choose for another exercise, and why? If possible, observe that choice on a later session. |
 
 For explanation, use the same simple rubric in both conditions: **0** cannot explain, **1** partial account with prompting, **2** clear decision, evidence, and limitation. Have a reviewer assess artifacts without condition labels when practical; live observations cannot be fully blinded.
 
