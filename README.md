@@ -2,7 +2,9 @@
 
 > Choose a realistic scope, verify the risky part early, and leave time to explain your work.
 
-A lightweight companion for time-boxed coding interviews where AI assistance is allowed. A small CLI gives your existing coding agent practical, exercise-specific guidance. You lead; the agent accelerates.
+A lightweight companion for time-boxed coding interviews where AI assistance is allowed. A small CLI gives your existing coding agent practical, exercise-specific guidance. **It is a lightweight harness around the agent you already use.** You lead; the agent accelerates.
+
+For the thinking behind this approach, see [Approach](playbooks/APPROACH.md).
 
 ## Start in your exercise repository
 
@@ -35,7 +37,7 @@ First proof: send the same request twice and confirm one order exists.
 Handoff: shall we reserve 5 minutes to demonstrate and explain it?
 ```
 
-That is an example, not a generated prediction. Saved context is only a hint; the interviewer’s actual task and acceptance criteria take precedence. Your agent adapts the proposal to them and asks only about details that matter. You can provide the task after setup.
+That is an example, not a generated prediction. Saved context is only a hint; the interviewer's actual task and acceptance criteria take precedence. Your agent adapts the proposal to them and asks only about details that matter. You can provide the task after setup.
 
 ## What changes during the interview?
 
@@ -45,12 +47,12 @@ task + budget → agree on success → prove the important behavior → explain 
                                       └── re-scope ────┘
 ```
 
-| Exercise | The companion emphasizes |
-| --- | --- |
-| Feature | A small complete outcome through the riskiest boundary. |
-| Bug | Reproduce, diagnose, fix, and check regression. |
-| Review | Evidenced, prioritized findings; implementation only if requested. |
-| Design | Concrete flows, contracts, and trade-offs; implementation only if requested. |
+| Exercise | The companion emphasizes                                                     |
+| -------- | ---------------------------------------------------------------------------- |
+| Feature  | A small complete outcome through the riskiest boundary.                      |
+| Bug      | Reproduce, diagnose, fix, and check regression.                              |
+| Review   | Evidenced, prioritized findings; implementation only if requested.           |
+| Design   | Concrete flows, contracts, and trade-offs; implementation only if requested. |
 
 In an existing codebase, follow local conventions and establish the relevant baseline. In greenfield, choose a familiar stack if none is prescribed and prove a real flow before adding layers.
 
@@ -76,6 +78,7 @@ The CLI adds `.interview-companion/` to an existing `.gitignore`. It does not cr
 
 ## Learn more
 
+- [Approach](playbooks/APPROACH.md) — what the companion is, how the pieces fit together, and why it stays lightweight.
 - [Strategy](playbooks/STRATEGY.md) — optional preparation and the reasoning behind the guidance.
 - [Playbook](playbooks/engineering/PLAYBOOK.md) — exercise routes, budgeting, and engineering phases.
 - [Pilot guide](playbooks/community/PILOT.md) — test whether the companion improves on a simple baseline prompt.
@@ -92,3 +95,9 @@ pnpm run verify
 ```
 
 Verification typechecks, rebuilds `dist/main.mjs`, and runs regression tests against the installer and shipped bundle. The GitHub install command uses that bundle; keep it in sync with source changes.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
+Copyright (c) 2026 Christian José Torrealba Rondón.
