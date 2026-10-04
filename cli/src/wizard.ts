@@ -81,9 +81,9 @@ export function finishSetup(result: Awaited<ReturnType<typeof enable>>): void {
     }
 
     if (result.wrotePointer) {
-        note('No AGENTS.md was present. Wrote a pointer at ./AGENTS.md.', 'Root');
+        note('No AGENTS.md was present. Wrote a pointer at ./AGENTS.md.', 'Instructions');
     } else {
-        note('Existing AGENTS.md preserved. Paste the prompt below to load the companion explicitly.', 'Root');
+        note('Existing AGENTS.md preserved. Paste the prompt below to load the companion explicitly.', 'Instructions');
     }
 
     note(ACTIVATION_PROMPT, 'Next: paste into your coding agent');
