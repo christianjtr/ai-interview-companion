@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { enable, readSession, type SessionInput } from './enable.js';
+import { enable, readSession, type SessionInput } from '../cli/src/enable';
 
 const directories: string[] = [];
 const input: SessionInput = {
