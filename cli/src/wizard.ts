@@ -86,7 +86,7 @@ export function finishSetup(result: Awaited<ReturnType<typeof enable>>): void {
         note('Existing AGENTS.md preserved. Paste the prompt below to load the companion explicitly.', 'Instructions');
     }
 
-    note(ACTIVATION_PROMPT, 'Next: paste into your coding agent');
+    note(ACTIVATION_PROMPT, 'Activation prompt');
     outro('Ready for activation. Confirm the agent names the saved kind, budget, and playbook path.');
 }
 

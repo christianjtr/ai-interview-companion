@@ -81,7 +81,7 @@ describe('shipped CLI (run build before these tests)', () => {
         await writeFile(path.join(cwd, 'AGENTS.md'), '# Company instructions');
         const { stdout } = await run();
         expect(stdout).toContain('Resuming saved settings and notes');
-        expect(stdout).toContain('Next: paste into your coding agent');
+        expect(stdout).toContain('Activation prompt');
         expect(stdout).toContain('.interview-companion/PLAYBOOK.md');
         expect(stdout).toContain('Ready for activation');
         expect(await readFile(path.join(sessionDir, 'SESSION.md'), 'utf8')).toBe(notes);
