@@ -68,7 +68,7 @@ describe('shipped CLI (run build before these tests)', () => {
         const { cwd, run } = await fixture();
         const { stdout } = await run('--help');
         expect(stdout).toContain('--reset-session');
-        expect(stdout).toContain('Setup does not start a timer');
+        expect(stdout).toContain('Setup does not start the interview timer.');
         expect(await readdir(cwd)).toEqual([]);
     });
 
@@ -110,6 +110,24 @@ describe('shipped CLI (run build before these tests)', () => {
         expect(session).toContain('timebox: 90m');
         expect(session).toContain('Fix duplicate orders');
         expect(output).toContain('Ready for activation');
+    });
+
+    it('suggests an existing project from its manifest but lets the candidate override it', async () => {
+        const { cwd, binary } = await fixture();
+        await writeFile(path.join(cwd, 'package.json'), '{}');
+        const output = await wizard(cwd, binary, [], [
+            ['Project type?', '\u001b[B\r'],
+            ['What is the assessment?', '\r'],
+            ['Time budget?', '\r'],
+            ['Exercise context?', '\r'],
+        ]);
+        const session = await readFile(path.join(cwd, '.interview-companion', 'SESSION.md'), 'utf8');
+
+        expect(output).toContain('Existing codebase (found project file package.json)');
+        expect(session).toContain('codebase: greenfield');
+        expect(session).toContain(
+            'Codebase suggestion: existing (found project file package.json); candidate selected greenfield.',
+        );
     });
 
     it('keeps existing notes and files intact when reset is cancelled at the last prompt', async () => {
