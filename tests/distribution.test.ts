@@ -4,7 +4,7 @@ import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { packageRoot } from '../cli/src/paths';
+import { packageRoot } from '../cli/src/package-root';
 
 const exec = promisify(execFile);
 const directories: string[] = [];

@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises';
 import path from 'node:path';
-import { packageRoot } from './paths';
-import type { Codebase, Kind } from './assess';
+import { packageRoot } from './package-root';
+import type { Codebase, Kind } from './exercise';
 
 export type SessionInput = {
     kind: Kind;

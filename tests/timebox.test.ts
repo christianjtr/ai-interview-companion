@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseTimebox } from '../cli/src/session';
+import { parseTimebox } from '../cli/src/setup';
 
 describe('time budget input', () => {
     it.each([

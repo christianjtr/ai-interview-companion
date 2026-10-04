@@ -1,9 +1,9 @@
 import { intro, outro, select, text, spinner, isCancel, cancel, note } from '@clack/prompts';
 import pc from 'picocolors';
 import pkg from '../../package.json' with { type: 'json' };
-import { inferCodebase, type Codebase, type Kind } from './assess';
+import { inferCodebase, type Codebase, type Kind } from './exercise';
 import { enable, readSession } from './enable';
-import { ACTIVATION_PROMPT, parseTimebox } from './session';
+import { ACTIVATION_PROMPT, parseTimebox } from './setup';
 
 async function run() {
     const args = process.argv.slice(2);
