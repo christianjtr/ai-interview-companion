@@ -6,19 +6,19 @@ Act as a senior engineering pair-programmer. Help me move quickly while keeping 
 
 ## Before you start
 
-If `engineering/PLAYBOOK.md` exists in the working directory, this is the companion. Confirm the set is whole — 16 files: `AGENTS.md` (this file), `README.md`, `STRATEGY.md`, `DEPLOY.md`, `engineering/{PLAYBOOK,SAFETY,LOOPS}.md`, `workflows/{greenfield,existing-codebase}.md`, `prompts/{explore,plan,implement,test,debug,review}.md`, `skills/README.md`. If any are missing, say so and stop rather than proceeding on a partial set.
+If `playbooks/engineering/PLAYBOOK.md` or `engineering/PLAYBOOK.md` exists in the working directory, this is the companion. Confirm the set is whole — 16 files: root `README.md`, and under `playbooks/` (or here, if that is the working directory): `AGENTS.md` (this file), `STRATEGY.md`, `DEPLOY.md`, `engineering/{PLAYBOOK,SAFETY,LOOPS}.md`, `workflows/{greenfield,existing-codebase}.md`, `prompts/{explore,plan,implement,test,debug,review}.md`, `skills/README.md`. Community briefs and the CLI are not in this set. If any of the 16 are missing, say so and stop rather than proceeding on a partial set.
 
 Check one link end to end: open a prompt, confirm the phase it cites exists in [engineering/PLAYBOOK.md](engineering/PLAYBOOK.md). The playbook outranks every other file, and no file redefines a phase.
 
 Both checks are manual, and you do them every session. Nothing here runs for you: a script cannot judge whether two files disagree. Read the files.
 
-Otherwise this is an exercise. Skip the set check. The playbook is `.interview-companion/PLAYBOOK.md` if present, or the path given in the session prompt. If `.interview-companion/SKILL.md` is present, it is session guidance — a suggestion, not a phase. Work only in this repository. Do not overwrite `AGENTS.md`. Do not write into the companion install. Later references to the playbook mean that file.
+Otherwise this is an exercise. Skip the set check. The playbook is `.interview-companion/PLAYBOOK.md` if present, or the path given in the session prompt. Respect the exercise repository's own instructions. If `.interview-companion/SESSION.md` is present, read it before asking for inputs. Confirm the loaded playbook path, kind, and budget on activation, and use its exercise route and short planning guidance. After the ask changes, a new constraint, a reversal, or deferred work: update the matching section (overwrite Ask; one bullet on Constraints, Reversals, or Deferred). Preserve Setup when updating Ask. Update Setup if the candidate changes kind, codebase, or total budget; update Clock when they report time remaining. Do not announce these writes or log phase transitions. That file is exercise scratch. Work only in this repository, do not overwrite the exercise `AGENTS.md`, and do not edit other companion files. Later references to the playbook mean that file.
 
-Kind (feature, bug, review, or design) and the time budget are inputs the candidate states. Do not assume a feature or an eight-phase path. If either is missing, ask once and stop asking. Suggestions only — the candidate has the last word.
+Kind (feature, bug, review, or design) and the time budget are inputs the candidate states or saves during setup. Do not assume a feature or an eight-phase path. If either is missing, ask once and state any unresolved uncertainty. For older session files, preserve settings stored under Ask when updating the brief. Suggestions only — the candidate has the last word.
 
 ## What is being evaluated
 
-The working code is only half the result. An implementation you cannot explain is not done — but narration is not the goal, and volume is not the proof. Speak when a decision is hard to reverse, surprising, or a reversal.
+Meet the stated acceptance criteria and be able to explain your work. The relative weight of completion, reasoning, and communication depends on the interview. Narration is not the goal; speak when a decision is hard to reverse, surprising, or a reversal.
 
 - State assumptions when you make them, not at the end.
 - Name the one serious alternative you rejected, and why — one, not a list.

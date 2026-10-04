@@ -4,13 +4,13 @@
 
 Do not redesign the application before understanding it. Preserve existing conventions and avoid unrelated refactoring.
 
-The shared phases, safety rules, validation priorities, debugging loop, and review format live in [engineering/PLAYBOOK.md](../engineering/PLAYBOOK.md). This workflow is the codebase axis (existing); the kind of exercise chooses which phases apply — see the matrix in [README.md](../README.md). This file only adds what is specific to an existing repository.
+The shared phases, exercise routes, safety rules, validation priorities, debugging loop, and review format live in [engineering/PLAYBOOK.md](../engineering/PLAYBOOK.md). This workflow only adds what is specific to an existing repository. Use the route for the selected kind before applying implementation steps.
 
 ## 1. Reconnaissance
 
-Inspect the README, manifest, project structure, entry points, configuration, existing tests, API layer, and data layer. Determine the framework, runtime, architecture, data flow, testing strategy, and conventions.
+Start from the requested behavior. Trace only far enough to identify its relevant entry point, data flow, conventions, and useful test command. Use the README, manifest, tests, API, or data layer when they help answer those questions; broaden inspection when evidence points beyond the immediate path.
 
-If the repository commits, check its history before your first commit — `git log --oneline -20`, any `CONTRIBUTING.md`, a commit template — and match what you find. Matching costs nothing; a mismatched history is visible in the diff.
+If the task calls for a commit, check the repository's contribution guidance or recent history first and follow its convention.
 
 ## 2. Safety gate
 
@@ -22,17 +22,17 @@ That detail is in [engineering/SAFETY.md](../engineering/SAFETY.md) — read it 
 
 ## 3. Establish the baseline
 
-After the gate and before changing code: install dependencies if necessary, run the application, run the existing tests, and reproduce the relevant flow.
+After the gate and before changing code, establish only the baseline needed for this task: install dependencies if necessary, and run the relevant application flow or focused checks. Expand to broader tests when the change or initial results warrant it.
 
 ## 4. Trace the requested behavior
 
-Follow the feature through:
+Trace the requested behavior through whichever layers it uses. For a web flow, that might be:
 
 ```
 UI → state/data fetching → API → business logic → persistence → response
 ```
 
-Identify the smallest appropriate extension point.
+For a CLI, library, or other project, follow its corresponding entry point and data flow instead. Identify the smallest appropriate extension point.
 
 ## Skills
 
