@@ -3,7 +3,8 @@ import pc from 'picocolors';
 import pkg from '../../package.json' with { type: 'json' };
 import { inferCodebase, type Codebase, type Kind } from './exercise';
 import { enable, readSession } from './enable';
-import { ACTIVATION_PROMPT, parseTimebox } from './setup';
+import { ACTIVATION_PROMPT } from './setup';
+import { parseTimebox } from './timebox';
 
 async function run() {
     const args = process.argv.slice(2);
@@ -53,8 +54,11 @@ Setup does not start a timer. Paste the activation prompt into your agent afterw
     const proposedCodebase = await inferCodebase(cwd);
 
     const codebase = await select({
-        message: 'Project type?',
-        initialValue: proposedCodebase.value,
+        message:
+            proposedCodebase.value === undefined
+                ? `Project type? (${proposedCodebase.evidence}; choose manually)`
+                : 'Project type?',
+        ...(proposedCodebase.value === undefined ? {} : { initialValue: proposedCodebase.value }),
         options: [
             {
                 value: 'existing' satisfies Codebase,
@@ -132,7 +136,7 @@ Setup does not start a timer. Paste the activation prompt into your agent afterw
     const minutes = parseTimebox(timebox || defaultTimebox);
 
     const brief = await text({
-        message: 'Exercise brief? (optional; you can paste it into your agent later)',
+        message: 'Exercise context? (optional; add any notes you want the agent to know)',
         placeholder: 'The requested outcome and any acceptance criteria',
     });
     if (isCancel(brief)) {
@@ -141,7 +145,7 @@ Setup does not start a timer. Paste the activation prompt into your agent afterw
     }
 
     const assessment = [
-        `Codebase suggestion: ${proposedCodebase.value} (${proposedCodebase.evidence}); candidate selected ${codebase}.`,
+        `Codebase suggestion: ${proposedCodebase.value ?? 'unknown'} (${proposedCodebase.evidence}); candidate selected ${codebase}.`,
         `Exercise kind: ${kind}, selected by the candidate.`,
     ].join(' ');
 
@@ -157,7 +161,7 @@ Setup does not start a timer. Paste the activation prompt into your agent afterw
     }, { resetSession });
 
     s.stop('Companion files ready.');
-    note(`${kind} · ${codebase} · ${minutes}m. The agent will adapt the plan to your brief.`, 'Session');
+    note(`${kind} · ${codebase} · ${minutes}m. The agent will use your brief to establish the smallest useful outcome.`, 'Session');
     finish(result);
 }
 

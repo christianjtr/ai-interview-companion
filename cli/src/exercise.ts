@@ -3,7 +3,7 @@ import { readdir } from 'node:fs/promises';
 export type Kind = 'feature' | 'bug' | 'review' | 'design';
 export type Codebase = 'greenfield' | 'existing';
 
-const IGNORE = new Set([
+const IGNORED_ENTRIES = new Set([
     '.git',
     '.ds_store',
     'node_modules',
@@ -14,39 +14,79 @@ const IGNORE = new Set([
     '.vscode',
 ]);
 
-const MANIFESTS = new Set([
+const PROJECT_FILES = new Set([
     'package.json',
+    'pnpm-workspace.yaml',
     'go.mod',
     'cargo.toml',
+    'deno.json',
+    'deno.jsonc',
     'pyproject.toml',
     'requirements.txt',
+    'pipfile',
     'pom.xml',
     'build.gradle',
+    'build.gradle.kts',
+    'settings.gradle',
+    'settings.gradle.kts',
+    'build.xml',
     'makefile',
     'gemfile',
     'composer.json',
+    'mix.exs',
+    'pubspec.yaml',
 ]);
+
+const SOURCE_DIRECTORIES = new Set(['src', 'lib', 'app']);
+
+const PROJECT_DOCUMENTS = new Set([
+    'agents.md',
+    'readme',
+    'readme.md',
+    'readme.txt',
+    'license',
+    'license.md',
+    'license.txt',
+    'contributing.md',
+    'code_of_conduct.md',
+    'changelog.md',
+    '.editorconfig',
+    '.gitattributes',
+    '.gitignore',
+]);
+
+const SOURCE_FILE = /\.(?:c|cc|cpp|cs|go|java|js|jsx|kt|php|py|rb|rs|scala|swift|ts|tsx|vue)$/i;
 
 export async function inferCodebase(
     cwd: string,
-): Promise<{ value: Codebase; evidence: string }> {
-    let names: string[];
+): Promise<{ value: Codebase | undefined; evidence: string }> {
+    let entries: string[];
     try {
-        names = await readdir(cwd);
+        entries = await readdir(cwd);
     } catch {
-        return { value: 'greenfield', evidence: 'could not read the directory' };
+        return { value: undefined, evidence: 'could not inspect the working directory' };
     }
 
-    const visible = names.filter((name) => !IGNORE.has(name.toLowerCase()));
-    const hit = visible.find((name) => MANIFESTS.has(name.toLowerCase()));
-    if (hit) {
-        return { value: 'existing', evidence: `found ${hit}` };
+    const visible = entries.filter((name) => !IGNORED_ENTRIES.has(name.toLowerCase()));
+    const projectFile = visible.find((name) => PROJECT_FILES.has(name.toLowerCase()));
+    if (projectFile) {
+        return { value: 'existing', evidence: `found project file ${projectFile}` };
     }
-    if (visible.some((name) => name === 'src' || name === 'lib' || name === 'app')) {
-        return { value: 'existing', evidence: 'found a source directory' };
+
+    const sourceDirectory = visible.find((name) => SOURCE_DIRECTORIES.has(name.toLowerCase()));
+    if (sourceDirectory) {
+        return { value: 'existing', evidence: `found source directory ${sourceDirectory}` };
     }
-    if (visible.length === 0) {
-        return { value: 'greenfield', evidence: 'empty working directory' };
+
+    const sourceFile = visible.find((name) => SOURCE_FILE.test(name));
+    if (sourceFile) {
+        return { value: 'existing', evidence: `found source file ${sourceFile}` };
     }
-    return { value: 'existing', evidence: 'working directory is not empty' };
+
+    const projectContent = visible.filter((name) => !PROJECT_DOCUMENTS.has(name.toLowerCase()));
+    if (projectContent.length > 0) {
+        return { value: 'existing', evidence: 'found other project content' };
+    }
+
+    return { value: 'greenfield', evidence: 'no project files found' };
 }
