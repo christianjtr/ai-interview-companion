@@ -9,28 +9,29 @@ import {
     text,
     type SelectOptions,
 } from '@clack/prompts';
+import pc from 'picocolors';
 import { suggestCodebase, type Codebase, type CodebaseSuggestion, type Kind } from './exercise';
 import { prepare, type SessionInput } from './prepare';
 import { ACTIVATION_PROMPT } from './activation-prompt';
 import { parseTimebox } from './timebox';
+import { sleep } from './utils/sleep';
 
 const DEFAULT_TIMEBOX = '45m';
 
 function requireAnswer<T>(answer: T | typeof CANCEL_SYMBOL): T {
     if (isCancel(answer)) {
-        cancel('Stopped. Nothing was written.');
+        cancel(pc.red('Setup canceled. Nothing was written to disk.'));
         process.exit(0);
     }
-
     return answer;
 }
 
 async function selectCodebase(suggestion: CodebaseSuggestion) {
     const prompt: SelectOptions<Codebase> = {
-        message: `Project type? (${suggestion.evidence})`,
+        message: `Project type? ${pc.dim(`(Inferred from environment: ${suggestion.evidence})`)}`,
         options: [
-            { value: 'existing', label: 'Existing codebase', hint: 'read before changing' },
-            { value: 'greenfield', label: 'Greenfield', hint: 'start a new project' },
+            { value: 'existing', label: 'Existing codebase', hint: pc.dim('read architecture before making changes') },
+            { value: 'greenfield', label: 'Greenfield', hint: pc.dim('bootstrap a brand new project setup') },
         ],
     };
 
@@ -43,26 +44,25 @@ async function selectCodebase(suggestion: CodebaseSuggestion) {
 
 async function selectKind() {
     return select({
-        message: 'What is the assessment?',
+        message: 'What is the assessment route?',
         options: [
-            { value: 'feature' satisfies Kind, label: 'Feature', hint: 'small complete outcome · verify early' },
-            { value: 'bug' satisfies Kind, label: 'Bug', hint: 'reproduce first' },
-            { value: 'review' satisfies Kind, label: 'Review', hint: 'prioritized findings · no implementation' },
-            { value: 'design' satisfies Kind, label: 'Design', hint: 'contracts and trade-offs · no implementation' },
+            { value: 'feature' satisfies Kind, label: `${pc.cyan('Feature')}`, hint: pc.dim('small complete outcome · verify early') },
+            { value: 'bug' satisfies Kind, label: `${pc.red('Bug')}`, hint: pc.dim('isolate reproduction path first') },
+            { value: 'review' satisfies Kind, label: `${pc.magenta('Review')}`, hint: pc.dim('prioritized findings · no active implementation') },
+            { value: 'design' satisfies Kind, label: `${pc.yellow('Design')}`, hint: pc.dim('system contracts & trade-offs · no implementation') },
         ],
     });
 }
 
 async function askTimebox() {
     return text({
-        message: 'Time budget? (setup does not start the timer)',
+        message: `Time budget? ${pc.gray('(Setup will not start the actual timer)')}`,
         placeholder: DEFAULT_TIMEBOX,
         defaultValue: DEFAULT_TIMEBOX,
         validate(value) {
             if (parseTimebox(value || DEFAULT_TIMEBOX) === undefined) {
-                return 'Enter a positive whole-minute duration, e.g. 45m, 90, or 1h 30m.';
+                return pc.yellow('Enter a positive duration, e.g., 45m, 90, 1h 30m.');
             }
-
             return undefined;
         },
     });
@@ -70,29 +70,49 @@ async function askTimebox() {
 
 async function askForContext() {
     return text({
-        message: 'Exercise context? (optional; add any notes you want the agent to know)',
-        placeholder: 'Ideas, concerns, constraints, any acceptance criteria, or expected outcome',
+        message: `Exercise context? ${pc.gray('(Optional brief for your AI assistant)')}`,
+        placeholder: 'Constraints, acceptance criteria, specific goals...',
     });
 }
 
 export function finishSetup(result: Awaited<ReturnType<typeof prepare>>): void {
+    console.log('');
+
     if (result.preservedSession) {
-        note('Resuming saved settings and notes. Guidance refreshed. Use --reset-session to start over.', 'Session');
+        note(
+            pc.gray(`Resumed existing session constraints and history.\nTo override these saved notes, rerun with ${pc.cyan('--reset-session')}.`),
+            pc.blue('SESSION REFRESHED')
+        );
     }
 
     if (result.wrotePointer) {
-        note('No AGENTS.md was present. Wrote a pointer at ./AGENTS.md.', 'Instructions');
+        note(
+            pc.gray(`No workspace pointer found. Created onboarding reference at ${pc.green('./AGENTS.md')}.`),
+            pc.green('WORKSPACE PREPARED')
+        );
     } else {
-        note('Existing AGENTS.md preserved. Paste the prompt below to load the companion explicitly.', 'Instructions');
+        note(
+            pc.gray(`Preserved existing ${pc.cyan('./AGENTS.md')}. The agent will load your setup harness context explicitly.`),
+            pc.blue('ENVIRONMENT PRESERVED')
+        );
     }
 
-    note(ACTIVATION_PROMPT, 'Activation prompt');
-    outro('Ready for activation. Confirm the agent names the saved kind, budget, and playbook path.');
+    note(
+        pc.bold(pc.cyan(ACTIVATION_PROMPT)),
+        pc.bgCyan(pc.black(pc.bold(' COPY THIS PROMPT INTO YOUR AI AGENT ')))
+    );
+
+    outro(
+        `${pc.green('SUCCESS:')} Ready for activation. Confirm your agent names your route, budget, and playbook.`
+    );
 }
 
 export async function runSetupWizard(cwd: string, resetSession: boolean): Promise<void> {
     if (resetSession) {
-        note('Completing this wizard replaces SESSION.md, including saved notes. Cancel to keep them.', 'New session');
+        note(
+            pc.yellow('Completing this run will clear past decisions in SESSION.md.\nPress Ctrl+C now to preserve existing logs.'),
+            pc.bgYellow(pc.black(pc.bold(' WARNING ')))
+        );
     }
 
     const suggestion = await suggestCodebase(cwd);
@@ -113,14 +133,20 @@ export async function runSetupWizard(cwd: string, resetSession: boolean): Promis
     };
 
     const progress = spinner();
-    progress.start('Writing .interview-companion/');
+    progress.start(pc.cyan('Mapping exercise environment...'));
+    await sleep(500);
+
+    progress.message(pc.magenta(`Packaging playbook rules under .interview-companion/ [Route: ${kind.toUpperCase()}]`));
 
     const result = await prepare(cwd, session, { resetSession });
-    progress.stop('Companion files ready.');
+    await sleep(500);
+
+    progress.stop(pc.green('Harness environment mapped successfully.'));
 
     note(
-        `${kind} · ${codebase} · ${session.timebox}. Optional context saved; the agent will use your brief and the interviewer's criteria to identify and establish the smallest useful outcome.`,
-        'Session',
+        `${pc.bold(kind.toUpperCase())} route · ${pc.bold(codebase)} context · ${pc.bold(session.timebox)} budget\n` +
+        pc.gray("Your strategy anchors have been locked. The assistant will respect your constraints."),
+        pc.bgBlue(pc.black(pc.bold(' ARCHITECTURAL OVERVIEW ')))
     );
 
     finishSetup(result);
