@@ -2,25 +2,23 @@
 
 ## Goal
 
-Build the smallest production-quality vertical slice that fits the stated time budget.
+Build the smallest complete vertical slice that fits the stated time budget.
 
 The shared phases, exercise routes, validation priorities, debugging loop, and review format live in [engineering/PLAYBOOK.md](../engineering/PLAYBOOK.md). This workflow only adds new-project decisions. Use the route for the selected kind before applying implementation steps.
 
 Resolve a technology skill per [skills/README.md](../skills/README.md), only after the stack is chosen. Proceeding without one is acceptable.
 
-Nothing constrains the commit convention, so choose one you can name on request. Conventional Commits is a defensible default, and stating which convention you follow is part of the answer.
-
 ## 1. Define the outcome
 
-Identify the users, the primary user journey, functional requirements, important constraints, assumptions, and acceptance criteria. The time budget is an input you must be given — do not assume it. Do not code yet.
+Use the brief to identify the outcome and acceptance criteria. Ask only about unknowns that could change the first useful slice or how to verify it; do not turn setup into broad requirements discovery. The time budget is an input you must be given — do not assume it.
 
 ## 2. Choose the smallest product shape
 
-Define the MVP, what is explicitly out of scope, and the critical edge cases. Prefer a complete small feature over a large incomplete system.
+Choose the smallest complete slice that fits the task and time budget, including only the edge cases needed to make it useful and verifiable. Prefer a complete small feature over a large incomplete system.
 
 ## 3. Choose the minimum architecture
 
-Define frontend structure, API boundaries, business logic, persistence, validation, error handling, and the testing strategy. Choose the simplest architecture that satisfies the requirements.
+Decide only the structure and boundaries needed for that slice. Let the requirement determine whether it needs a UI, API, persistence, or other layers; choose the simplest architecture that satisfies it.
 
 ## 4. Build the first vertical slice
 

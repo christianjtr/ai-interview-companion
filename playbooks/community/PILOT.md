@@ -56,7 +56,7 @@ Avoid collecting private employer exercises or credentials. Use sample tasks and
 
 ## Decide what to change
 
-Before running the pilot, agree on practical success criteria. A useful starting hypothesis is: setup usually takes under two minutes without help, required outcomes do not deteriorate, and most participants prefer the companion because it reduces effort or improves decisions.
+Before running the pilot, record practical success criteria. One simple starting threshold is: at least two-thirds of participants complete setup in under two minutes without help; no more participants miss required criteria with the companion than with the baseline; and more than half prefer the companion, citing lower effort or better decisions. These are directional thresholds for this small pilot, not statistical proof.
 
 Look at within-person differences and observations, not just averages. Treat results as directional: a small sample and imperfectly matched exercises cannot establish a general performance effect.
 
