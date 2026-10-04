@@ -78,7 +78,7 @@ describe('shipped CLI (run build before these tests)', () => {
         const { stdout } = await run('--help');
 
         expect(stdout).toContain('--reset-session');
-        expect(stdout).toContain('Setup does not start the interview timer.');
+        expect(stdout).toContain('does not start any interview countdown.');
         expect(await readdir(cwd)).toEqual([]);
     });
 
@@ -95,10 +95,10 @@ describe('shipped CLI (run build before these tests)', () => {
 
         const { stdout } = await run();
 
-        expect(stdout).toContain('Resuming saved settings and notes');
-        expect(stdout).toContain('Activation prompt');
+        expect(stdout).toContain('SESSION REFRESHED');
+        expect(stdout).toContain('COPY THIS PROMPT INTO YOUR AI AGENT');
         expect(stdout).toContain('.interview-companion/PLAYBOOK.md');
-        expect(stdout).toContain('Ready for activation');
+        expect(stdout).toContain('SUCCESS: Ready for activation.');
         expect(await readFile(path.join(sessionDir, 'SESSION.md'), 'utf8')).toBe(notes);
         expect(await readFile(path.join(cwd, 'AGENTS.md'), 'utf8')).toBe('# Company instructions');
         expect(await readFile(path.join(sessionDir, 'PLAYBOOK.md'), 'utf8')).toContain('Choose the exercise route');
@@ -113,12 +113,12 @@ describe('shipped CLI (run build before these tests)', () => {
         expect(await readdir(cwd)).toEqual([]);
     });
 
-    it('completes fresh setup with the chosen kind, normalized time and task brief', async () => {
+    it('completes fresh setup with the chosen kind, normalized time and optional context', async () => {
         const { cwd, binary } = await fixture();
 
         const output = await wizard(cwd, binary, [], [
             ['Project type?', '\r'],
-            ['What is the assessment?', '\u001b[B\r'],
+            ['What is the assessment route?', '\u001b[B\r'],
             ['Time budget?', '1h 30m\r'],
             ['Exercise context?', 'Fix duplicate orders\r'],
         ]);
@@ -129,7 +129,7 @@ describe('shipped CLI (run build before these tests)', () => {
         expect(session).toContain('codebase: greenfield');
         expect(session).toContain('timebox: 90m');
         expect(session).toContain('Fix duplicate orders');
-        expect(output).toContain('Ready for activation');
+        expect(output).toContain('SUCCESS: Ready for activation.');
     });
 
     it('suggests an existing project from its manifest but lets the candidate override it', async () => {
@@ -139,14 +139,16 @@ describe('shipped CLI (run build before these tests)', () => {
 
         const output = await wizard(cwd, binary, [], [
             ['Project type?', '\u001b[B\r'],
-            ['What is the assessment?', '\r'],
+            ['What is the assessment route?', '\r'],
             ['Time budget?', '\r'],
             ['Exercise context?', '\r'],
         ]);
 
         const session = await readFile(path.join(cwd, '.interview-companion', 'SESSION.md'), 'utf8');
 
-        expect(output).toContain('Project type? (found project file package.json)');
+        expect(output).toContain(
+            'Project type? (Inferred from environment: found project file package.json)',
+        );
         expect(session).toContain('codebase: greenfield');
         expect(session).toContain(
             'Codebase suggestion: existing (found project file package.json); candidate selected greenfield.',
@@ -165,12 +167,12 @@ describe('shipped CLI (run build before these tests)', () => {
 
         const output = await wizard(cwd, binary, ['--reset-session'], [
             ['Project type?', '\r'],
-            ['What is the assessment?', '\r'],
+            ['What is the assessment route?', '\r'],
             ['Time budget?', '\r'],
             ['Exercise context?', '\u0003'],
         ]);
 
-        expect(output).toContain('Stopped. Nothing was written.');
+        expect(output).toContain('Setup canceled. Nothing was written to disk.');
         expect(await readFile(path.join(sessionDir, 'SESSION.md'), 'utf8')).toBe(notes);
         expect(await readdir(sessionDir)).toEqual(['SESSION.md']);
         expect(await readdir(cwd)).toEqual(['.interview-companion']);
@@ -181,7 +183,7 @@ describe('shipped CLI (run build before these tests)', () => {
 
         await wizard(cwd, binary, [], [
             ['Project type?', '\r'],
-            ['What is the assessment?', '\r'],
+            ['What is the assessment route?', '\r'],
             ['Time budget?', '\r'],
             ['Exercise context?', '\r'],
         ]);
