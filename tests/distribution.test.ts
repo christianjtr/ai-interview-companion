@@ -102,7 +102,7 @@ describe('shipped CLI (run build before these tests)', () => {
             ['Project type?', '\r'],
             ['What is the assessment?', '\u001b[B\r'],
             ['Time budget?', '1h 30m\r'],
-            ['Exercise brief?', 'Fix duplicate orders\r'],
+            ['Exercise context?', 'Fix duplicate orders\r'],
         ]);
         const session = await readFile(path.join(cwd, '.interview-companion', 'SESSION.md'), 'utf8');
         expect(session).toContain('kind: bug');
@@ -122,7 +122,7 @@ describe('shipped CLI (run build before these tests)', () => {
             ['Project type?', '\r'],
             ['What is the assessment?', '\r'],
             ['Time budget?', '\r'],
-            ['Exercise brief?', '\u0003'],
+            ['Exercise context?', '\u0003'],
         ]);
         expect(output).toContain('Stopped. Nothing was written.');
         expect(await readFile(path.join(sessionDir, 'SESSION.md'), 'utf8')).toBe(notes);
@@ -136,7 +136,7 @@ describe('shipped CLI (run build before these tests)', () => {
             ['Project type?', '\r'],
             ['What is the assessment?', '\r'],
             ['Time budget?', '\r'],
-            ['Exercise brief?', '\r'],
+            ['Exercise context?', '\r'],
         ]);
         const session = await readFile(path.join(cwd, '.interview-companion', 'SESSION.md'), 'utf8');
         expect(session).toContain('timebox: 45m');
