@@ -56,12 +56,11 @@ const PROJECT_DOCUMENTS = new Set([
     '.gitignore',
 ]);
 
-const SOURCE_FILE = /\.(?:c|cc|cpp|cs|go|java|js|jsx|kt|php|py|rb|rs|scala|swift|ts|tsx|vue)$/i;
+const SOURCE_FILE = /\.(?:c|cc|cpp|cs|dart|go|html|java|js|jsx|kt|mjs|cjs|php|py|rb|rs|scala|scss|css|svelte|swift|ts|tsx|vue)$/i;
 
-export async function inferCodebase(
-    cwd: string,
-): Promise<CodebaseSuggestion> {
+export async function suggestCodebase(cwd: string): Promise<CodebaseSuggestion> {
     let entries: string[];
+
     try {
         entries = await readdir(cwd);
     } catch {
@@ -69,6 +68,7 @@ export async function inferCodebase(
     }
 
     const visible = entries.filter((name) => !IGNORED_ENTRIES.has(name.toLowerCase()));
+
     const projectFile = visible.find((name) => PROJECT_FILES.has(name.toLowerCase()));
     if (projectFile) {
         return { value: 'existing', evidence: `found project file ${projectFile}` };

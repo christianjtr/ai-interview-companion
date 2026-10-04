@@ -9,9 +9,9 @@ import {
     text,
     type SelectOptions,
 } from '@clack/prompts';
-import { inferCodebase, type Codebase, type CodebaseSuggestion, type Kind } from './exercise';
-import { enable, type SessionInput } from './enable';
-import { ACTIVATION_PROMPT } from './setup';
+import { suggestCodebase, type Codebase, type CodebaseSuggestion, type Kind } from './exercise';
+import { prepare, type SessionInput } from './prepare';
+import { ACTIVATION_PROMPT } from './activation-prompt';
 import { parseTimebox } from './timebox';
 
 const DEFAULT_TIMEBOX = '45m';
@@ -75,7 +75,7 @@ async function askForContext() {
     });
 }
 
-export function finishSetup(result: Awaited<ReturnType<typeof enable>>): void {
+export function finishSetup(result: Awaited<ReturnType<typeof prepare>>): void {
     if (result.preservedSession) {
         note('Resuming saved settings and notes. Guidance refreshed. Use --reset-session to start over.', 'Session');
     }
@@ -95,7 +95,7 @@ export async function runSetupWizard(cwd: string, resetSession: boolean): Promis
         note('Completing this wizard replaces SESSION.md, including saved notes. Cancel to keep them.', 'New session');
     }
 
-    const suggestion = await inferCodebase(cwd);
+    const suggestion = await suggestCodebase(cwd);
     const codebase = requireAnswer(await selectCodebase(suggestion));
     const kind = requireAnswer(await selectKind());
     const timebox = requireAnswer(await askTimebox());
@@ -115,7 +115,7 @@ export async function runSetupWizard(cwd: string, resetSession: boolean): Promis
     const progress = spinner();
     progress.start('Writing .interview-companion/');
 
-    const result = await enable(cwd, session, { resetSession });
+    const result = await prepare(cwd, session, { resetSession });
     progress.stop('Companion files ready.');
 
     note(

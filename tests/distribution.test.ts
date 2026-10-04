@@ -4,27 +4,34 @@ import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { packageRoot } from '../cli/src/package-root';
+import { companionRoot } from '../cli/src/companion-root';
 
 const exec = promisify(execFile);
 const directories: string[] = [];
 
 async function fixture() {
     const root = await mkdtemp(path.join(tmpdir(), 'interview-distribution-'));
+
     directories.push(root);
+
     const installed = path.join(root, 'package with spaces');
     const cwd = path.join(root, 'exercise');
+
     await mkdir(cwd);
     await mkdir(installed);
+
     for (const folder of ['dist', 'playbooks', 'deploy']) {
-        await cp(path.join(packageRoot(), folder), path.join(installed, folder), { recursive: true });
+        await cp(path.join(companionRoot(), folder), path.join(installed, folder), { recursive: true });
     }
+
     const binary = path.join(installed, 'dist', 'main.mjs');
+
     const run = (...args: string[]) => exec(process.execPath, [binary, ...args], {
         cwd,
         timeout: 10_000,
         env: { ...process.env, NO_COLOR: '1' },
     });
+
     return { cwd, binary, run };
 }
 
@@ -37,10 +44,12 @@ function wizard(cwd: string, binary: string, args: string[], steps: [string, str
         });
         let output = '';
         let index = 0;
+
         const timeout = setTimeout(() => {
             child.kill();
             reject(new Error(`Wizard timed out at step ${index}: ${output}`));
         }, 3_000);
+
         child.stdout.on('data', (chunk: Buffer) => {
             output += chunk.toString();
             const step = steps[index];
@@ -67,6 +76,7 @@ describe('shipped CLI (run build before these tests)', () => {
     it('shows help without dependencies, source files, or writes to the exercise', async () => {
         const { cwd, run } = await fixture();
         const { stdout } = await run('--help');
+
         expect(stdout).toContain('--reset-session');
         expect(stdout).toContain('Setup does not start the interview timer.');
         expect(await readdir(cwd)).toEqual([]);
@@ -75,11 +85,16 @@ describe('shipped CLI (run build before these tests)', () => {
     it('resumes an existing session and prints activation instructions without a wizard', async () => {
         const { cwd, run } = await fixture();
         const sessionDir = path.join(cwd, '.interview-companion');
+
         await mkdir(sessionDir);
+
         const notes = '# Session\n\n## Ask\nkind: review\ntimebox: 20m\n\n## Constraints\n- Read-only\n';
+
         await writeFile(path.join(sessionDir, 'SESSION.md'), notes);
         await writeFile(path.join(cwd, 'AGENTS.md'), '# Company instructions');
+
         const { stdout } = await run();
+
         expect(stdout).toContain('Resuming saved settings and notes');
         expect(stdout).toContain('Activation prompt');
         expect(stdout).toContain('.interview-companion/PLAYBOOK.md');
@@ -92,19 +107,24 @@ describe('shipped CLI (run build before these tests)', () => {
 
     it('rejects an unknown option rather than unexpectedly launching setup', async () => {
         const { cwd, run } = await fixture();
+
         await expect(run('--reset')).rejects.toMatchObject({ code: 1, stderr: expect.stringContaining('Unknown argument: --reset') });
+
         expect(await readdir(cwd)).toEqual([]);
     });
 
     it('completes fresh setup with the chosen kind, normalized time and task brief', async () => {
         const { cwd, binary } = await fixture();
+
         const output = await wizard(cwd, binary, [], [
             ['Project type?', '\r'],
             ['What is the assessment?', '\u001b[B\r'],
             ['Time budget?', '1h 30m\r'],
             ['Exercise context?', 'Fix duplicate orders\r'],
         ]);
+
         const session = await readFile(path.join(cwd, '.interview-companion', 'SESSION.md'), 'utf8');
+
         expect(session).toContain('kind: bug');
         expect(session).toContain('codebase: greenfield');
         expect(session).toContain('timebox: 90m');
@@ -114,13 +134,16 @@ describe('shipped CLI (run build before these tests)', () => {
 
     it('suggests an existing project from its manifest but lets the candidate override it', async () => {
         const { cwd, binary } = await fixture();
+
         await writeFile(path.join(cwd, 'package.json'), '{}');
+
         const output = await wizard(cwd, binary, [], [
             ['Project type?', '\u001b[B\r'],
             ['What is the assessment?', '\r'],
             ['Time budget?', '\r'],
             ['Exercise context?', '\r'],
         ]);
+
         const session = await readFile(path.join(cwd, '.interview-companion', 'SESSION.md'), 'utf8');
 
         expect(output).toContain('Project type? (found project file package.json)');
@@ -133,15 +156,20 @@ describe('shipped CLI (run build before these tests)', () => {
     it('keeps existing notes and files intact when reset is cancelled at the last prompt', async () => {
         const { cwd, binary } = await fixture();
         const sessionDir = path.join(cwd, '.interview-companion');
+
         await mkdir(sessionDir);
+
         const notes = '# Session\n\n## Constraints\n- Keep this note\n';
+
         await writeFile(path.join(sessionDir, 'SESSION.md'), notes);
+
         const output = await wizard(cwd, binary, ['--reset-session'], [
             ['Project type?', '\r'],
             ['What is the assessment?', '\r'],
             ['Time budget?', '\r'],
             ['Exercise context?', '\u0003'],
         ]);
+
         expect(output).toContain('Stopped. Nothing was written.');
         expect(await readFile(path.join(sessionDir, 'SESSION.md'), 'utf8')).toBe(notes);
         expect(await readdir(sessionDir)).toEqual(['SESSION.md']);
@@ -150,13 +178,16 @@ describe('shipped CLI (run build before these tests)', () => {
 
     it('accepts the displayed duration default and an omitted optional brief', async () => {
         const { cwd, binary } = await fixture();
+
         await wizard(cwd, binary, [], [
             ['Project type?', '\r'],
             ['What is the assessment?', '\r'],
             ['Time budget?', '\r'],
             ['Exercise context?', '\r'],
         ]);
+
         const session = await readFile(path.join(cwd, '.interview-companion', 'SESSION.md'), 'utf8');
+
         expect(session).toContain('timebox: 45m');
         expect(session).toContain('Ask for the exercise and acceptance criteria');
         expect(session).not.toContain('undefined');

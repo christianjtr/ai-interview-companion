@@ -1,7 +1,7 @@
 import { intro } from '@clack/prompts';
 import pc from 'picocolors';
 import pkg from '../../package.json' with { type: 'json' };
-import { enable, readSession } from './enable';
+import { prepare, readSession } from './prepare';
 import { finishSetup, runSetupWizard } from './wizard';
 
 function printHelp(): void {
@@ -60,7 +60,7 @@ async function run(): Promise<void> {
     const resetSession = args.includes('--reset-session');
 
     if (!resetSession && (await readSession(cwd)) !== undefined) {
-        const result = await enable(cwd);
+        const result = await prepare(cwd);
         finishSetup(result);
         return;
     }
