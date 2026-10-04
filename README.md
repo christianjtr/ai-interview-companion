@@ -17,11 +17,13 @@ npx github:christianjtr/interview-companion
 Answer three questions, then optionally add context:
 
 ```text
-Project type?     Existing codebase / Greenfield
+Repository?       Existing codebase / Greenfield
 Exercise?         Feature / Bug / Review / Design
 Time budget?      45m  (also accepts 90 or 1h 30m)
 Exercise context? Optional — notes to the agent; give it the actual task here or later
 ```
+
+These are independent choices: **repository** describes what you are starting from; **exercise** describes what you are asked to do. Any combination is possible.
 
 **Paste the activation prompt printed by the CLI into your coding agent.** Check that its reply names your exercise kind, saved budget, and `.interview-companion/PLAYBOOK.md`. Files being installed does not mean the agent has loaded them.
 

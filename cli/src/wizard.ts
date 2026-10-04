@@ -28,7 +28,7 @@ function requireAnswer<T>(answer: T | typeof CANCEL_SYMBOL): T {
 
 async function selectCodebase(suggestion: CodebaseSuggestion) {
     const prompt: SelectOptions<Codebase> = {
-        message: `Project type? ${pc.dim(`(Inferred from environment: ${suggestion.evidence})`)}`,
+        message: `What kind of repository are you starting from? ${pc.dim(`(Inferred from environment: ${suggestion.evidence})`)}`,
         options: [
             { value: 'existing', label: 'Existing codebase', hint: pc.dim('read architecture before making changes') },
             { value: 'greenfield', label: 'Greenfield', hint: pc.dim('bootstrap a brand new project setup') },
@@ -44,7 +44,7 @@ async function selectCodebase(suggestion: CodebaseSuggestion) {
 
 async function selectKind() {
     return select({
-        message: 'What is the assessment route?',
+        message: 'What are you being asked to do?',
         options: [
             { value: 'feature' satisfies Kind, label: `${pc.cyan('Feature')}`, hint: pc.dim('small complete outcome · verify early') },
             { value: 'bug' satisfies Kind, label: `${pc.red('Bug')}`, hint: pc.dim('isolate reproduction path first') },

@@ -117,8 +117,8 @@ describe('shipped CLI (run build before these tests)', () => {
         const { cwd, binary } = await fixture();
 
         const output = await wizard(cwd, binary, [], [
-            ['Project type?', '\r'],
-            ['What is the assessment route?', '\u001b[B\r'],
+            ['What kind of repository are you starting from?', '\r'],
+            ['What are you being asked to do?', '\u001b[B\r'],
             ['Time budget?', '1h 30m\r'],
             ['Exercise context?', 'Fix duplicate orders\r'],
         ]);
@@ -138,17 +138,18 @@ describe('shipped CLI (run build before these tests)', () => {
         await writeFile(path.join(cwd, 'package.json'), '{}');
 
         const output = await wizard(cwd, binary, [], [
-            ['Project type?', '\u001b[B\r'],
-            ['What is the assessment route?', '\r'],
+            ['What kind of repository are you starting from?', '\u001b[B\r'],
+            ['What are you being asked to do?', '\r'],
             ['Time budget?', '\r'],
             ['Exercise context?', '\r'],
         ]);
 
         const session = await readFile(path.join(cwd, '.interview-companion', 'SESSION.md'), 'utf8');
 
-        expect(output).toContain(
-            'Project type? (Inferred from environment: found project file package.json)',
-        );
+        expect(output).toContain('What kind of repository are you starting from?');
+        expect(output).toContain('Inferred from environment:');
+        expect(output).toContain('found project file package.json');
+        expect(output).toContain('What are you being asked to do?');
         expect(session).toContain('codebase: greenfield');
         expect(session).toContain(
             'Codebase suggestion: existing (found project file package.json); candidate selected greenfield.',
@@ -166,8 +167,8 @@ describe('shipped CLI (run build before these tests)', () => {
         await writeFile(path.join(sessionDir, 'SESSION.md'), notes);
 
         const output = await wizard(cwd, binary, ['--reset-session'], [
-            ['Project type?', '\r'],
-            ['What is the assessment route?', '\r'],
+            ['What kind of repository are you starting from?', '\r'],
+            ['What are you being asked to do?', '\r'],
             ['Time budget?', '\r'],
             ['Exercise context?', '\u0003'],
         ]);
@@ -182,8 +183,8 @@ describe('shipped CLI (run build before these tests)', () => {
         const { cwd, binary } = await fixture();
 
         await wizard(cwd, binary, [], [
-            ['Project type?', '\r'],
-            ['What is the assessment route?', '\r'],
+            ['What kind of repository are you starting from?', '\r'],
+            ['What are you being asked to do?', '\r'],
             ['Time budget?', '\r'],
             ['Exercise context?', '\r'],
         ]);
