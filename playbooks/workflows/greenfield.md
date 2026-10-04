@@ -30,4 +30,4 @@ input → core logic → persistence → output
 
 In a web exercise, input and output usually resolve to UI and API. In a CLI, batch job, or library, they are arguments, files, or a return value. The shape is yours to choose; the requirement decides it.
 
-Get this working before expanding scope. Then complete validation, error handling, tests, accessibility, responsive behavior, and review using the shared playbook and the focused prompts.
+Get this working before expanding scope. Then validate and review it using the shared playbook and focused prompts. Add relevant error handling, tests, accessibility, or responsive behavior as the task and product require.

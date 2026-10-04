@@ -26,13 +26,13 @@ After the gate and before changing code, establish only the baseline needed for 
 
 ## 4. Trace the requested behavior
 
-Follow the feature through:
+Trace the requested behavior through whichever layers it uses. For a web flow, that might be:
 
 ```
 UI → state/data fetching → API → business logic → persistence → response
 ```
 
-Identify the smallest appropriate extension point.
+For a CLI, library, or other project, follow its corresponding entry point and data flow instead. Identify the smallest appropriate extension point.
 
 ## Skills
 

@@ -12,13 +12,13 @@ With Node.js 24 LTS and npm installed, run this **before the timer starts**:
 npx github:christianjtr/interview-companion
 ```
 
-Answer three questions, then optionally add your task:
+Answer three questions, then optionally add context:
 
 ```text
 Project type?     Existing codebase / Greenfield
 Exercise?         Feature / Bug / Review / Design
 Time budget?      45m  (also accepts 90 or 1h 30m)
-Exercise brief?   Optional — paste the task here or into your agent later
+Exercise context? Optional — notes to the agent; give it the actual task here or later
 ```
 
 **Paste the activation prompt printed by the CLI into your coding agent.** Check that its reply names your exercise kind, saved budget, and `.interview-companion/PLAYBOOK.md`. Files being installed does not mean the agent has loaded them.
@@ -35,7 +35,7 @@ First proof: send the same request twice and confirm one order exists.
 Handoff: shall we reserve 5 minutes to demonstrate and explain it?
 ```
 
-That is an example, not a generated prediction. Your agent adapts the proposal to the actual brief and acceptance criteria, then checks it with you. Missing task details are clarified first.
+That is an example, not a generated prediction. Saved context is only a hint; the interviewer’s actual task and acceptance criteria take precedence. Your agent adapts the proposal to them and asks only about details that matter. You can provide the task after setup.
 
 ## What changes during the interview?
 

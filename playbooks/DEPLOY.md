@@ -10,7 +10,7 @@ With Node.js 24 LTS and npm installed:
 npx github:christianjtr/interview-companion
 ```
 
-The wizard suggests the project type from the directory; you confirm it, choose the exercise kind, and enter a time budget. An optional brief gives the agent the actual task and acceptance criteria. Otherwise, paste the task into your agent after setup.
+The wizard suggests the project type from the directory; you confirm it, choose the exercise kind, and enter a time budget. Optional context lets you leave notes for the agent; it is not a substitute for the interviewer’s task or acceptance criteria. You can give the actual task to your agent after setup.
 
 The CLI prints an activation prompt. **Paste it into your coding agent even if files were successfully installed.** An existing root `AGENTS.md` is preserved, and agents differ in how they discover instructions.
 
@@ -22,7 +22,7 @@ The prompt asks the agent to read:
 .interview-companion/SESSION.md
 ```
 
-Check the reply: it should name the saved kind, codebase, budget, and playbook path. If the task is known, it should propose a small useful outcome, first proof, and handoff window for that exercise. If details are missing, it should ask. Confirm or adjust that proposal before implementation.
+Check the reply: it should name the saved kind, codebase, budget, and playbook path. If the actual task is known, it should propose a useful outcome, first proof, and handoff window for that exercise. If task details are missing, it should ask only what it needs before proposing a slice. Confirm or adjust that proposal before implementation.
 
 An acknowledgment confirms the agent read the guidance; continue checking its actual behavior. A review or design session should not start generating implementation code unless requested.
 
