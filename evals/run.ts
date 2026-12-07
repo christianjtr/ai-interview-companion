@@ -30,14 +30,13 @@ function agentCommand(): { argv: string[]; live: boolean } {
     return { argv: [], live: false };
 }
 
-async function promptFor(root: string, condition: Condition, task: string): Promise<string> {
+async function promptFor(condition: Condition, task: string): Promise<string> {
     if (condition === 'baseline') {
         return `${BASELINE}\n\n${task}`;
     }
 
     if (condition === 'skill') {
-        const skill = await readFile(path.join(root, 'skills', 'interview-companion', 'SKILL.md'), 'utf8');
-        return `${skill}\n\nExercise:\n${task}`;
+        return `Follow the interview-companion skill at .claude/skills/interview-companion/SKILL.md. Read its sibling playbooks using the relative paths in that file.\n\nExercise:\n${task}`;
     }
 
     return `${ACTIVATION_PROMPT}\n\nExercise:\n${task}`;
@@ -49,6 +48,14 @@ async function materialize(root: string, scenario: ScenarioId, condition: Condit
 
     await mkdir(cwd, { recursive: true });
     await cp(fixture, cwd, { recursive: true });
+
+    if (condition === 'skill') {
+        const skillFrom = path.join(root, 'skills', 'interview-companion');
+        const skillTo = path.join(cwd, '.claude', 'skills', 'interview-companion');
+        await mkdir(path.dirname(skillTo), { recursive: true });
+        await cp(skillFrom, skillTo, { recursive: true });
+    }
+
     spawnSync('git', ['init'], { cwd, encoding: 'utf8' });
     spawnSync('git', ['add', '-A'], { cwd, encoding: 'utf8' });
     spawnSync('git', ['-c', 'user.email=eval@local', '-c', 'user.name=eval', 'commit', '-m', 'fixture', '--quiet'], {
@@ -59,8 +66,8 @@ async function materialize(root: string, scenario: ScenarioId, condition: Condit
     if (condition === 'cli') {
         const binary = path.join(root, 'dist', 'main.mjs');
         const flags = scenario === 'review'
-            ? ['--kind', 'review', '--codebase', 'existing', '--timebox', '45m', '--yes']
-            : ['--kind', 'feature', '--codebase', 'existing', '--timebox', '45m', '--yes'];
+            ? ['--kind', 'review', '--codebase', 'existing', '--timebox', '45m']
+            : ['--kind', 'feature', '--codebase', 'existing', '--timebox', '45m'];
         const result = spawnSync(process.execPath, [binary, ...flags], {
             cwd,
             encoding: 'utf8',
@@ -94,27 +101,36 @@ async function run(): Promise<void> {
 
         for (const condition of CONDITIONS) {
             const cwd = await materialize(root, scenario, condition);
-            const prompt = await promptFor(root, condition, task);
-            const reply = agent.live
-                ? (() => {
-                    const result = spawnSync(agent.argv[0]!, agent.argv.slice(1), {
-                        cwd,
-                        encoding: 'utf8',
-                        input: prompt,
-                        timeout: 120_000,
-                    });
-                    return (result.stdout ?? '').trim() || (result.stderr ?? '').trim();
-                })()
-                : stubReply(prompt, scenario);
+            const prompt = await promptFor(condition, task);
+            let reply: string;
+
+            if (agent.live) {
+                const result = spawnSync(agent.argv[0]!, agent.argv.slice(1), {
+                    cwd,
+                    encoding: 'utf8',
+                    input: prompt,
+                    timeout: 120_000,
+                });
+                reply = (result.stdout ?? '').trim();
+                if (result.status !== 0 || reply.length === 0) {
+                    rows.push(`${scenario}\t${condition}\terror\tagent`);
+                    console.log(`${scenario} / ${condition}: error (agent exit ${result.status}, empty=${reply.length === 0})`);
+                    continue;
+                }
+            } else {
+                reply = stubReply(prompt, scenario);
+            }
+
             const grade = gradeFirstResponse({
                 scenario,
                 reply,
                 gitStatus: porcelain(cwd),
             });
 
+            const status = grade.pass ? 'pass' : 'fail';
             await writeFile(path.join(cwd, 'eval-reply.txt'), reply, 'utf8');
-            rows.push(`${scenario}\t${condition}\t${grade.pass ? 'pass' : 'fail'}\t${grade.checks.filter((c) => !c.pass).map((c) => c.id).join(',')}`);
-            console.log(`${scenario} / ${condition}: ${grade.pass ? 'pass' : 'fail'}`);
+            rows.push(`${scenario}\t${condition}\t${status}\t${grade.checks.filter((c) => !c.pass).map((c) => c.id).join(',')}`);
+            console.log(`${scenario} / ${condition}: ${status}`);
             for (const check of grade.checks) {
                 console.log(`  ${check.pass ? 'ok' : 'no'} ${check.id} — ${check.detail}`);
             }
@@ -124,7 +140,12 @@ async function run(): Promise<void> {
     console.log('\nscenario\tcondition\tresult\tfailed');
     for (const row of rows) console.log(row);
 
-    if (rows.some((row) => row.includes('\tfail\t'))) {
+    const productBroke = rows.some((row) => {
+        const [, condition, result] = row.split('\t');
+        return (condition === 'skill' || condition === 'cli') && (result === 'fail' || result === 'error');
+    });
+
+    if (productBroke) {
         process.exit(1);
     }
 }

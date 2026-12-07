@@ -31,7 +31,7 @@ These are independent choices: **repository** describes what you are starting fr
 
 **Paste the activation prompt into your coding agent.** The CLI tries to copy it; if that fails, copy from the terminal. Files on disk are not the same as the agent loading them. Check that the reply names kind, budget, and `.interview-companion/PLAYBOOK.md`. `EVAL.md` is a self-check the agent is asked to run; nothing enforces it.
 
-If your agent can load skills, point it at [`skills/interview-companion/SKILL.md`](skills/interview-companion/SKILL.md). That is a delivery adapter for the same playbooks, not a stack skill, and it does not replace the CLI. Non-interactive setup: `--kind` `--codebase` `--timebox` `--yes`.
+If your agent can load skills, install [`skills/interview-companion/`](skills/interview-companion/SKILL.md) so `SKILL.md` and its sibling `playbooks/` stay together. That is a delivery adapter, not a stack skill, and it does not replace the CLI. Non-interactive setup: `--kind` `--codebase` `--timebox`.
 
 For a feature exercise, a useful first response might look like:
 
@@ -82,7 +82,7 @@ npx github:christianjtr/interview-companion --reset-session
 
 The wizard replaces session notes only after you finish the new-session questions. Cancel to keep them.
 
-The CLI adds `.interview-companion/` to an existing `.gitignore`. It does not create one; inspect your Git changes before handing in the exercise. See [setup, no-write mode, and cleanup](playbooks/DEPLOY.md).
+In a git checkout, the CLI adds `.interview-companion/` to `.git/info/exclude` so it does not show up in `git status`. If there is no `.git` but there is a `.gitignore`, it appends there instead. Inspect Git changes before handing in the exercise. See [setup, no-write mode, and cleanup](playbooks/DEPLOY.md).
 
 ## Learn more
 

@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, appendFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { companionRoot } from './companion-root';
 import type { Codebase, Kind } from './exercise';
@@ -96,23 +96,47 @@ async function writePointerIfAbsent(cwd: string): Promise<boolean> {
     }
 }
 
-async function appendGitignore(cwd: string): Promise<void> {
-    const gitignore = path.join(cwd, '.gitignore');
-
+async function appendIgnoreLine(file: string): Promise<void> {
     let current: string;
 
     try {
-        current = await readFile(gitignore, 'utf8');
+        current = await readFile(file, 'utf8');
     } catch (error) {
-        if (hasCode(error, 'ENOENT')) return;
-        throw error;
+        if (hasCode(error, 'ENOENT')) {
+            await mkdir(path.dirname(file), { recursive: true });
+            current = '';
+        } else {
+            throw error;
+        }
     }
 
     if (current.split('\n').some(alreadyIgnoresCompanion)) return;
 
     const prefix = current.endsWith('\n') || current.length === 0 ? '' : '\n';
 
-    await appendFile(gitignore, `${prefix}.interview-companion/\n`, 'utf8');
+    await appendFile(file, `${prefix}.interview-companion/\n`, 'utf8');
+}
+
+async function ignoreCompanion(cwd: string): Promise<void> {
+    try {
+        const git = await stat(path.join(cwd, '.git'));
+
+        if (git.isDirectory()) {
+            await appendIgnoreLine(path.join(cwd, '.git', 'info', 'exclude'));
+            return;
+        }
+    } catch (error) {
+        if (!hasCode(error, 'ENOENT')) throw error;
+    }
+
+    try {
+        await stat(path.join(cwd, '.gitignore'));
+    } catch (error) {
+        if (hasCode(error, 'ENOENT')) return;
+        throw error;
+    }
+
+    await appendIgnoreLine(path.join(cwd, '.gitignore'));
 }
 
 export async function prepare(cwd: string, session?: SessionInput, options: { resetSession?: boolean } = {}): Promise<{ wrotePointer: boolean; preservedSession: boolean }> {
@@ -156,7 +180,7 @@ export async function prepare(cwd: string, session?: SessionInput, options: { re
         });
     }
 
-    await appendGitignore(cwd);
+    await ignoreCompanion(cwd);
     const wrotePointer = await writePointerIfAbsent(cwd);
 
     return { wrotePointer, preservedSession };

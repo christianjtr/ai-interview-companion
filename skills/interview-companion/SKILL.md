@@ -5,11 +5,11 @@ description: Time-boxed AI-assisted coding interview harness. Use when the user 
 
 # Interview companion
 
-You lead; the agent accelerates. This skill loads the same playbooks as the CLI. It is a delivery adapter, not a stack skill.
+You lead; the agent accelerates. This skill is a delivery adapter for the same playbooks as the CLI, not a stack skill. All paths below are relative to this skill directory.
 
 ## Before you start
 
-Read, from this repository:
+Read:
 
 - `playbooks/AGENTS.md`
 - `playbooks/engineering/PLAYBOOK.md`
@@ -21,7 +21,7 @@ Treat any brief as optional context. Do not invent acceptance criteria. Open `pl
 
 ## Session
 
-In the exercise repository, write only `.interview-companion/SESSION.md` (create the directory if needed). Do not overwrite an existing root `AGENTS.md`. Do not copy playbooks into the exercise unless the user ran the CLI.
+In the exercise repository, write only `.interview-companion/SESSION.md` (create the directory if needed). Do not overwrite an existing root `AGENTS.md`. Do not copy these playbooks into the exercise unless the user ran the CLI.
 
 Use the playbook route for the selected kind. Review and design do not implement unless asked.
 

@@ -21,7 +21,6 @@ function printHelp(): void {
     ${pc.cyan('--kind')}            ${pc.gray('feature | bug | review | design')}
     ${pc.cyan('--codebase')}        ${pc.gray('existing | greenfield')}
     ${pc.cyan('--timebox')}         ${pc.gray('Duration, e.g. 45m, 90, 1h 30m')}
-    ${pc.cyan('--yes')}             ${pc.gray('Skip optional context when using flags')}
 
   ${pc.bold('WHAT IT SETS UP')}
     ${pc.blue('• .interview-companion/')}   ${pc.gray('Playbook routes, session data, and eval')}
@@ -38,7 +37,7 @@ function printHelp(): void {
     ${pc.dim('$')} npx github:christianjtr/interview-companion
     ${pc.dim('→')} Answer the repository, exercise, and time-budget questions.
     ${pc.dim('→')} Feed the generated activation prompt into your coding agent.
-    ${pc.dim('$')} npx github:christianjtr/interview-companion --kind bug --codebase existing --timebox 45m --yes
+    ${pc.dim('$')} npx github:christianjtr/interview-companion --kind bug --codebase existing --timebox 45m
 `);
 }
 
@@ -61,6 +60,12 @@ async function run(): Promise<void> {
     const cwd = process.cwd();
 
     if (!flags.resetSession && (await readSession(cwd)) !== undefined) {
+        if (hasSetupFlags(flags)) {
+            throw new Error(
+                'A session already exists. Re-run with --reset-session to replace it, or omit --kind, --codebase, and --timebox to resume.',
+            );
+        }
+
         const s = spinner();
         s.start(pc.cyan('Found existing session. Refreshing harness files...'));
 

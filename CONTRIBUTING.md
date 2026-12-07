@@ -11,7 +11,7 @@ pnpm install --frozen-lockfile
 pnpm run verify
 ```
 
-`verify` typechecks, rebuilds `dist/main.mjs`, runs tests, then `git diff --exit-code dist/main.mjs`. If that last step fails, the bundle changed: include `dist/main.mjs` in the same commit.
+`verify` syncs playbooks into `skills/interview-companion/playbooks`, typechecks, rebuilds `dist/main.mjs`, runs tests, then fails if `dist/main.mjs` or the skill playbooks are dirty or untracked. Include those files in the same commit.
 
 `pnpm run eval` uses a stub agent (not product evidence). `pnpm run eval:live` or `EVAL_AGENT=…` runs a real model.
 

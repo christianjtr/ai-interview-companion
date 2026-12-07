@@ -10,7 +10,7 @@ With Node.js 20+, npm, git, and GitHub access:
 npx github:christianjtr/interview-companion
 ```
 
-The wizard suggests the project type from the directory; you confirm it, choose the exercise kind, and enter a time budget. Non-interactive: `--kind` `--codebase` `--timebox` `--yes`. Optional context lets you leave notes for the agent; it is not a substitute for the interviewer’s task or acceptance criteria. You can give the actual task to your agent after setup.
+The wizard suggests the project type from the directory; you confirm it, choose the exercise kind, and enter a time budget. Non-interactive: `--kind` `--codebase` `--timebox`. Optional context lets you leave notes for the agent; it is not a substitute for the interviewer’s task or acceptance criteria. You can give the actual task to your agent after setup.
 
 The CLI prints an activation prompt and tries to copy it. **Paste it into your coding agent even if files were successfully installed.** An existing root `AGENTS.md` is preserved, and agents differ in how they discover instructions.
 
@@ -46,7 +46,7 @@ The installer rewrites relative links to work inside this directory. Runtime gui
 
 If the exercise has no root `AGENTS.md`, setup creates a short pointer. If one exists, it remains untouched. The explicit activation prompt works in either case and asks the agent to respect the repository's own instructions.
 
-The CLI appends `.interview-companion/` to an existing `.gitignore` once. It does not create a `.gitignore`. The companion is preparation material rather than the exercise deliverable: review Git changes before submission, including any generated root pointer.
+If the exercise is a git repository, the CLI appends `.interview-companion/` to `.git/info/exclude` (local, not committed). If there is no `.git` but a `.gitignore` exists, it appends there. It does not create a `.gitignore`. The companion is preparation material rather than the exercise deliverable: review Git changes before submission, including any generated root pointer.
 
 ## Resume or start over
 
@@ -90,4 +90,4 @@ From the exercise directory, once you no longer need the session notes:
 rm -r .interview-companion
 ```
 
-Remove the root `AGENTS.md` only if setup created it and it still contains just the generated pointer. Remove the added `.interview-companion/` ignore entry if you no longer need it. Preserve company instructions and any later user changes.
+Remove the root `AGENTS.md` only if setup created it and it still contains just the generated pointer. Remove a `.gitignore` entry only if setup added one. Local exclude entries live in `.git/info/exclude`. Preserve company instructions and any later user changes.

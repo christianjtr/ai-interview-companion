@@ -6,7 +6,7 @@ Three fixtures, three delivery conditions (skill, CLI, baseline prompt), determi
 pnpm run eval
 ```
 
-Default: a **stub agent** with canned replies. A stub pass only proves the runner and grader wiring. It is not evidence that a real model follows the harness.
+Default: a **stub agent** with canned replies. A stub pass only proves the runner and grader wiring. It is not evidence that a real model follows the harness. The skill condition copies `skills/interview-companion/` (including `playbooks/`) into `.claude/skills/` of the fixture. Baseline failures do not fail the process; skill or CLI failures do. An agent that does not start is an error, not a failed grade.
 
 Live model:
 

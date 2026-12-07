@@ -84,6 +84,7 @@ describe('shipped CLI (run build before these tests)', () => {
 
         expect(stdout).toContain('--reset-session');
         expect(stdout).toContain('--kind');
+        expect(stdout).not.toContain('--yes');
         expect(stdout).toContain('WHAT IT SETS UP');
         expect(stdout).not.toContain('WHAT IT ENVIRONMENT SETS UP');
         expect(stdout).toContain('does not start any interview countdown.');
@@ -105,6 +106,7 @@ describe('shipped CLI (run build before these tests)', () => {
 
         expect(stdout).toContain('SESSION REFRESHED');
         expect(stdout).toContain('COPY THIS PROMPT INTO YOUR AI AGENT');
+        expect(stdout).not.toContain('COPIED — ALSO PASTE');
         expect(stdout).toContain('.interview-companion/PLAYBOOK.md');
         expect(stdout).toContain('.interview-companion/EVAL.md');
         expect(stdout).not.toContain('    Read .interview-companion/AGENTS.md');
@@ -113,6 +115,21 @@ describe('shipped CLI (run build before these tests)', () => {
         expect(await readFile(path.join(cwd, 'AGENTS.md'), 'utf8')).toBe('# Company instructions');
         expect(await readFile(path.join(sessionDir, 'PLAYBOOK.md'), 'utf8')).toContain('Choose the exercise route');
         expect(await readFile(path.join(sessionDir, 'LOOPS.md'), 'utf8')).toContain('Loops and Backoff');
+    });
+
+    it('refuses setup flags over an existing session without --reset-session', async () => {
+        const { cwd, run } = await fixture();
+        const sessionDir = path.join(cwd, '.interview-companion');
+
+        await mkdir(sessionDir);
+        await writeFile(path.join(sessionDir, 'SESSION.md'), '# Session\nkind: review\n');
+
+        await expect(run('--kind', 'bug', '--codebase', 'existing', '--timebox', '45m')).rejects.toMatchObject({
+            code: 1,
+            stderr: expect.stringContaining('--reset-session'),
+        });
+
+        expect(await readFile(path.join(sessionDir, 'SESSION.md'), 'utf8')).toBe('# Session\nkind: review\n');
     });
 
     it('rejects an unknown option rather than unexpectedly launching setup', async () => {
@@ -137,7 +154,7 @@ describe('shipped CLI (run build before these tests)', () => {
     it('completes non-interactive setup from flags', async () => {
         const { cwd, run } = await fixture();
 
-        const { stdout } = await run('--kind', 'bug', '--codebase', 'greenfield', '--timebox', '90m', '--yes');
+        const { stdout } = await run('--kind', 'bug', '--codebase', 'greenfield', '--timebox', '90m');
 
         const session = await readFile(path.join(cwd, '.interview-companion', 'SESSION.md'), 'utf8');
 

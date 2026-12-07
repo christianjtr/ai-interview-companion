@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { spawnSync } from 'node:child_process';
 import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -92,6 +93,17 @@ describe('preparing the companion', () => {
         await prepare(cwd, input);
 
         expect(await readFile(path.join(cwd, '.gitignore'), 'utf8')).toBe('/.interview-companion\n');
+    });
+
+    it('ignores the harness in .git/info/exclude when the exercise is a git repo', async () => {
+        const cwd = await exercise();
+
+        await writeFile(path.join(cwd, '.gitignore'), 'node_modules/\n');
+        spawnSync('git', ['init'], { cwd, encoding: 'utf8' });
+        await prepare(cwd, input);
+
+        expect(await readFile(path.join(cwd, '.gitignore'), 'utf8')).toBe('node_modules/\n');
+        expect(await readFile(path.join(cwd, '.git', 'info', 'exclude'), 'utf8')).toContain('.interview-companion/');
     });
 
     it('replaces notes only on explicit reset while preserving company instructions', async () => {

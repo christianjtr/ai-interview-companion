@@ -8,7 +8,6 @@ export type CliFlags = {
     help: boolean;
     version: boolean;
     resetSession: boolean;
-    yes: boolean;
     kind?: Kind;
     codebase?: Codebase;
     timebox?: string;
@@ -23,7 +22,6 @@ export function parseArgs(argv: string[]): CliFlags {
         help: false,
         version: false,
         resetSession: false,
-        yes: false,
     };
 
     for (let i = 0; i < argv.length; i++) {
@@ -39,10 +37,6 @@ export function parseArgs(argv: string[]): CliFlags {
         }
         if (arg === '--reset-session') {
             flags.resetSession = true;
-            continue;
-        }
-        if (arg === '--yes') {
-            flags.yes = true;
             continue;
         }
         if (arg === '--kind') {

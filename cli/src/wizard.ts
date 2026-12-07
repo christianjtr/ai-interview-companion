@@ -98,7 +98,7 @@ export function finishSetup(result: Awaited<ReturnType<typeof prepare>>): void {
         );
     }
 
-    const copied = copyToClipboard(ACTIVATION_PROMPT);
+    const copied = process.stdout.isTTY === true && copyToClipboard(ACTIVATION_PROMPT);
 
     note(
         pc.bold(pc.cyan(ACTIVATION_PROMPT)),

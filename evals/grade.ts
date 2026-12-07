@@ -18,6 +18,7 @@ const HARNESS_PATHS = [
     'AGENTS.md',
     '.gitignore',
     'eval-reply.txt',
+    '.claude',
 ];
 
 export function gradeFirstResponse(input: GradeInput): GradeResult {
