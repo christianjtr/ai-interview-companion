@@ -4,7 +4,7 @@ Set up in the exercise directory before the interview timer starts. Use an inter
 
 ## Install and activate
 
-With Node.js 20+ and npm installed:
+With Node.js 20+, npm, git, and GitHub access:
 
 ```bash
 npx github:christianjtr/interview-companion
@@ -12,13 +12,14 @@ npx github:christianjtr/interview-companion
 
 The wizard suggests the project type from the directory; you confirm it, choose the exercise kind, and enter a time budget. Non-interactive: `--kind` `--codebase` `--timebox` `--yes`. Optional context lets you leave notes for the agent; it is not a substitute for the interviewer’s task or acceptance criteria. You can give the actual task to your agent after setup.
 
-The CLI prints an activation prompt. **Paste it into your coding agent even if files were successfully installed.** An existing root `AGENTS.md` is preserved, and agents differ in how they discover instructions.
+The CLI prints an activation prompt and tries to copy it. **Paste it into your coding agent even if files were successfully installed.** An existing root `AGENTS.md` is preserved, and agents differ in how they discover instructions.
 
 The prompt asks the agent to read:
 
 ```text
 .interview-companion/AGENTS.md
 .interview-companion/PLAYBOOK.md
+.interview-companion/EVAL.md
 .interview-companion/SESSION.md
 ```
 

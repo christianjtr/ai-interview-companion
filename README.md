@@ -2,17 +2,21 @@
 
 > Choose a realistic scope, verify the risky part early, and leave time to explain your work.
 
-A lightweight companion for time-boxed coding interviews where AI assistance is allowed. **Use it only where the interview permits AI.** A small CLI (and an optional agent skill) gives your existing coding agent practical, exercise-specific guidance. **It is a lightweight harness around the agent you already use.** You lead; the agent accelerates.
+A lightweight companion for time-boxed coding interviews where AI assistance is allowed. **Use it only where the interview permits AI.**
+
+It installs Markdown guidance and prints a prompt for the coding agent you already use. It does not run the interview, start a timer, or make the agent follow the playbook. You lead; the agent accelerates.
 
 For the thinking behind this approach, see [Approach](playbooks/APPROACH.md).
 
 ## Start in your exercise repository
 
-With Node.js 20+ and npm installed, run this **before the timer starts**:
+With Node.js 20+, npm, git, and network access to GitHub, run this **before the timer starts**:
 
 ```bash
 npx github:christianjtr/interview-companion
 ```
+
+There is no npm package yet. Each run clones this repo.
 
 Answer three questions, then optionally add context:
 
@@ -25,15 +29,9 @@ Exercise context? Optional — notes to the agent; give it the actual task here 
 
 These are independent choices: **repository** describes what you are starting from; **exercise** describes what you are asked to do. Any combination is possible.
 
-**Paste the activation prompt printed by the CLI into your coding agent** (the CLI also tries to copy it). Check that its reply names your exercise kind, saved budget, and `.interview-companion/PLAYBOOK.md`. Files being installed does not mean the agent has loaded them.
+**Paste the activation prompt into your coding agent.** The CLI tries to copy it; if that fails, copy from the terminal. Files on disk are not the same as the agent loading them. Check that the reply names kind, budget, and `.interview-companion/PLAYBOOK.md`. `EVAL.md` is a self-check the agent is asked to run; nothing enforces it.
 
-If your coding agent supports skills, you can load the same playbooks without the CLI:
-
-```text
-Install the interview-companion skill from this repository (skills/interview-companion).
-```
-
-That skill is a delivery adapter. It does not replace the CLI, and it is not a stack-specific skill. Non-interactive setup: `--kind` `--codebase` `--timebox` `--yes`.
+If your agent can load skills, point it at [`skills/interview-companion/SKILL.md`](skills/interview-companion/SKILL.md). That is a delivery adapter for the same playbooks, not a stack skill, and it does not replace the CLI. Non-interactive setup: `--kind` `--codebase` `--timebox` `--yes`.
 
 For a feature exercise, a useful first response might look like:
 
@@ -47,7 +45,7 @@ First proof: send the same request twice and confirm one order exists.
 Handoff: shall we reserve 5 minutes to demonstrate and explain it?
 ```
 
-That is an example, not a generated prediction. Saved context is only a hint; the interviewer's actual task and acceptance criteria take precedence. Your agent adapts the proposal to them and asks only about details that matter. You can provide the task after setup.
+That is an example, not a generated prediction. Saved context is only a hint; the interviewer's task and acceptance criteria take precedence. You can give the actual task after setup.
 
 ## What changes during the interview?
 
@@ -95,7 +93,7 @@ The CLI adds `.interview-companion/` to an existing `.gitignore`. It does not cr
 - [Pilot guide](playbooks/community/PILOT.md) — test whether the companion improves on a simple baseline prompt.
 - [Contributing](CONTRIBUTING.md) — verify, playbook set, eval fixtures.
 
-The goal is better decisions with less effort. Real-world benefit still needs testing with candidates; the pilot is designed to find out where this helps and where it adds friction.
+The goal is better decisions with less effort. There is no completed candidate study. [`pnpm run eval`](evals/README.md) with the stub only checks the runner. The [pilot](playbooks/community/PILOT.md) is a protocol, not a result.
 
 ## Development
 
@@ -105,6 +103,8 @@ Use Node.js 24 LTS and pnpm 12.8.1 to develop. The installed CLI runs on Node.js
 pnpm install --frozen-lockfile
 pnpm run verify
 ```
+
+Changes go through pull requests to `main` (see [Contributing](CONTRIBUTING.md)). Do not push to `main`.
 
 Verification typechecks, rebuilds `dist/main.mjs`, runs tests, and fails if `dist/main.mjs` does not match the build. Keep that file in the same commit as CLI changes. Optional first-response evals: `pnpm run eval` uses a stub; `pnpm run eval:live` needs a model (see [evals/README.md](evals/README.md)).
 

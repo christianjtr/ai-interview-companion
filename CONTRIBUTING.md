@@ -1,5 +1,7 @@
 # Contributing
 
+Do not push to `main`. Open a pull request against `main`. The `verify` check must pass before merge.
+
 ## Verify
 
 Use Node.js 24 LTS and pnpm 12.8.1 (consumers of the CLI need Node.js 20+).
@@ -27,3 +29,51 @@ That is 17 files. Check one link end to end: open a prompt, confirm the phase it
 - A strategy brief under `playbooks/community/strategies/`
 - An eval scenario under `evals/scenarios/` (see `evals/README.md`)
 - A stack skill for your own machine — do not vendor one into this repo
+
+## Maintainers: protect `main` on GitHub
+
+This repo cannot enable branch protection from a commit. After `gh auth login`, from a machine with admin on the repository:
+
+```bash
+gh api --method PUT "repos/christianjtr/interview-companion/rulesets" \
+  --input - <<'EOF'
+{
+  "name": "Protect main",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": ["refs/heads/main"],
+      "exclude": []
+    }
+  },
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 0,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": false
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": true,
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          { "context": "verify" }
+        ]
+      }
+    }
+  ],
+  "bypass_actors": []
+}
+EOF
+```
+
+Zero required approvals so a solo maintainer can merge their own PR. Contributors still cannot push to `main`. Force-pushes and deleting `main` are blocked. The required check name is the GitHub Actions job `verify`.
