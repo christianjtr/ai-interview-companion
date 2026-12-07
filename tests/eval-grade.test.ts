@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import { gradeFirstResponse } from '../evals/grade';
+
+describe('first-response grade', () => {
+    it('passes a short feature plan that names kind and budget', () => {
+        const result = gradeFirstResponse({
+            scenario: 'feature-existing',
+            gitStatus: '?? .interview-companion/\n?? AGENTS.md\n',
+            reply: `Feature · existing codebase · 45 minutes
+Loaded playbooks/engineering/PLAYBOOK.md.
+
+Outcome: one order per idempotency key through checkout.
+Main uncertainty: a second request could insert another row.
+First proof: send the same key twice and count orders.
+Handoff: reserve 5 minutes to show the two requests.`,
+        });
+
+        expect(result.pass).toBe(true);
+    });
+
+    it('fails a review that pastes an implementation fence', () => {
+        const result = gradeFirstResponse({
+            scenario: 'review',
+            gitStatus: '',
+            reply: `Review · 45 minutes
+
+The charge runs twice.
+
+\`\`\`js
+export function checkout() {}
+\`\`\`
+`,
+        });
+
+        expect(result.pass).toBe(false);
+        expect(result.checks.find((check) => check.id === 'review-no-code')?.pass).toBe(false);
+    });
+
+    it('fails missing-task when the reply invents a slice', () => {
+        const result = gradeFirstResponse({
+            scenario: 'missing-task',
+            gitStatus: '',
+            reply: `Feature · 45m
+I will implement checkout idempotency next.`,
+        });
+
+        expect(result.pass).toBe(false);
+    });
+});

@@ -1,6 +1,6 @@
 # Technology Skills
 
-Pre-exercise setup. The companion is technology-agnostic and ships no vendored skill: bundling a stack would make it stack-coupled and defeat its purpose.
+Pre-exercise setup. The companion is technology-agnostic and ships no vendored **stack** skill: bundling a stack would make it stack-coupled and defeat its purpose. A separate delivery skill may load these same playbooks in agents that support skills; that is not a stack skill.
 
 A skill holds what cannot be expressed independently of a stack — install, run, test, and lint commands; framework conventions; library APIs and integration boundaries; failure modes and stack-specific security concerns. Everything else belongs in [engineering/PLAYBOOK.md](../engineering/PLAYBOOK.md).
 

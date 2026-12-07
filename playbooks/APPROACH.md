@@ -124,11 +124,11 @@ For example, a feature and a bug should not follow exactly the same route. The c
 
 ### Skill
 
-A **skill** adds technology- or task-specific knowledge when it is actually needed.
+A **stack skill** adds technology-specific knowledge when it is actually needed. The companion ships none. `playbooks/skills/README.md` is the contract for those.
 
-For example, a future skill could provide implementation guidance for a particular framework or platform.
+The optional **delivery skill** (`skills/interview-companion/`) is a second way to load this harness in agents that support skills. It does not replace the CLI, and it is not a stack skill.
 
-A skill can refine implementation details; it does not redefine the shared engineering process.
+A skill can refine how the agent loads or implements; it does not redefine the shared engineering process.
 
 ## Why keep it lightweight?
 

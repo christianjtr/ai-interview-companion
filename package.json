@@ -20,8 +20,13 @@
     "files": [
         "dist",
         "playbooks",
-        "deploy"
+        "deploy",
+        "skills",
+        "LICENSE"
     ],
+    "engines": {
+        "node": ">=20"
+    },
     "scripts": {
         "dev": "tsx cli/src/main.ts",
         "dev:watch": "tsx watch cli/src/main.ts",
@@ -29,6 +34,7 @@
         "build": "esbuild cli/src/main.ts --bundle --platform=node --format=esm --outfile=dist/main.mjs --minify --banner:js=\"#!/usr/bin/env node\"",
         "typecheck": "tsc --noEmit -p tsconfig.json",
         "test": "vitest run",
+        "eval": "tsx evals/run.ts",
         "verify": "pnpm run typecheck && pnpm run build && pnpm run test"
     },
     "keywords": [

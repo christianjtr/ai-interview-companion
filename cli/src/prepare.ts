@@ -21,15 +21,24 @@ export const FIRST_EVIDENCE: Record<Kind, string> = {
 const STAMPS = [
     { from: 'AGENTS.md', to: 'AGENTS.md' },
     { from: 'engineering/PLAYBOOK.md', to: 'PLAYBOOK.md' },
+    { from: 'engineering/EVAL.md', to: 'EVAL.md' },
     { from: 'engineering/SAFETY.md', to: 'SAFETY.md' },
     { from: 'engineering/LOOPS.md', to: 'LOOPS.md' },
     { from: 'skills/README.md', to: 'skills/README.md' },
+    { from: 'workflows/greenfield.md', to: 'workflows/greenfield.md' },
+    { from: 'workflows/existing-codebase.md', to: 'workflows/existing-codebase.md' },
+    { from: 'prompts/explore.md', to: 'prompts/explore.md' },
+    { from: 'prompts/plan.md', to: 'prompts/plan.md' },
+    { from: 'prompts/implement.md', to: 'prompts/implement.md' },
+    { from: 'prompts/test.md', to: 'prompts/test.md' },
+    { from: 'prompts/debug.md', to: 'prompts/debug.md' },
+    { from: 'prompts/review.md', to: 'prompts/review.md' },
 ] as const;
 
 const POINTER = `
 #### Interview companion
 
-- Read \`.interview-companion/AGENTS.md\`, \`.interview-companion/PLAYBOOK.md\`, and \`.interview-companion/SESSION.md\` for the selected exercise and session state.
+- Read \`.interview-companion/AGENTS.md\`, \`.interview-companion/PLAYBOOK.md\`, \`.interview-companion/EVAL.md\`, and \`.interview-companion/SESSION.md\` for the selected exercise and session state.
 - Follow the playbook's route for that kind; do not assume a feature.
 - Confirm the loaded path, kind, and time budget with the candidate before starting.
 - This file is only a pointer because the exercise had no \`AGENTS.md\`.
@@ -38,6 +47,33 @@ const POINTER = `
 
 function hasCode(error: unknown, code: string): boolean {
     return error instanceof Error && 'code' in error && error.code === code;
+}
+
+function rewriteInstalledLinks(content: string, dest: string): string {
+    let next = content
+        .replaceAll('(engineering/PLAYBOOK.md)', '(PLAYBOOK.md)')
+        .replaceAll('(engineering/EVAL.md)', '(EVAL.md)')
+        .replaceAll('(engineering/SAFETY.md)', '(SAFETY.md)')
+        .replaceAll('(engineering/LOOPS.md)', '(LOOPS.md)')
+        .replaceAll('(../engineering/PLAYBOOK.md)', '(../PLAYBOOK.md)')
+        .replaceAll('(../engineering/EVAL.md)', '(../EVAL.md)')
+        .replaceAll('(../engineering/SAFETY.md)', '(../SAFETY.md)')
+        .replaceAll('(../engineering/LOOPS.md)', '(../LOOPS.md)');
+
+    if (path.dirname(dest) === '.') {
+        next = next.replaceAll('(../skills/README.md)', '(skills/README.md)');
+    }
+
+    return next;
+}
+
+function alreadyIgnoresCompanion(line: string): boolean {
+    const trimmed = line.trim();
+
+    return trimmed === '.interview-companion/'
+        || trimmed === '.interview-companion'
+        || trimmed === '/.interview-companion/'
+        || trimmed === '/.interview-companion';
 }
 
 export async function readSession(cwd: string): Promise<string | undefined> {
@@ -72,7 +108,7 @@ async function appendGitignore(cwd: string): Promise<void> {
         throw error;
     }
 
-    if (current.split('\n').some((line) => line.trim() === '.interview-companion/')) return;
+    if (current.split('\n').some(alreadyIgnoresCompanion)) return;
 
     const prefix = current.endsWith('\n') || current.length === 0 ? '' : '\n';
 
@@ -92,10 +128,10 @@ export async function prepare(cwd: string, session?: SessionInput, options: { re
 
     const stamps = await Promise.all(STAMPS.map(async (stamp) => ({
         to: stamp.to,
-        content: (await readFile(path.join(root, 'playbooks', stamp.from), 'utf8'))
-            .replaceAll('(engineering/PLAYBOOK.md)', '(PLAYBOOK.md)')
-            .replaceAll('(../skills/README.md)', '(skills/README.md)')
-            .replaceAll('(../engineering/PLAYBOOK.md)', '(../PLAYBOOK.md)'),
+        content: rewriteInstalledLinks(
+            await readFile(path.join(root, 'playbooks', stamp.from), 'utf8'),
+            stamp.to,
+        ),
     })));
 
     const template = await readFile(path.join(root, 'deploy', 'templates', 'SESSION.md'), 'utf8');

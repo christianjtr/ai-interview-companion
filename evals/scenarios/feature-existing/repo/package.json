@@ -1,0 +1,5 @@
+{
+    "name": "eval-feature-existing",
+    "private": true,
+    "type": "module"
+}

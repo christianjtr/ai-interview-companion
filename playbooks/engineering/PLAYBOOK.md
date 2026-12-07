@@ -2,7 +2,7 @@
 
 The source of truth for the shared process. Other companion files add context or invoke a phase; they never redefine it.
 
-Eight reusable phases. Use the route below for the selected exercise, rather than running every phase for every task. Rare paths — [SAFETY.md](SAFETY.md), [LOOPS.md](LOOPS.md) — are opened only when needed.
+Eight reusable phases. Use the route below for the selected exercise, rather than running every phase for every task. Rare paths — [SAFETY.md](SAFETY.md), [LOOPS.md](LOOPS.md) — are opened only when needed. Before sending a reply, check [EVAL.md](EVAL.md); do not print the checklist.
 
 ## Choose the exercise route
 

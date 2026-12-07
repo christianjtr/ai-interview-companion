@@ -19,6 +19,6 @@
         "skipLibCheck": true,
         "resolveJsonModule": true
     },
-    "include": ["./cli/src/**/*.ts", "./tests/*.test.ts"],
+    "include": ["./cli/src/**/*.ts", "./tests/*.test.ts", "./evals/**/*.ts"],
     "exclude": ["node_modules", "dist"]
 }

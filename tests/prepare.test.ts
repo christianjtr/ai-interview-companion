@@ -49,6 +49,9 @@ describe('preparing the companion', () => {
         }
         const session = await readSession(cwd);
 
+        await expect(access(path.join(base, 'EVAL.md'))).resolves.toBeUndefined();
+        await expect(access(path.join(base, 'workflows', 'existing-codebase.md'))).resolves.toBeUndefined();
+        await expect(access(path.join(base, 'prompts', 'review.md'))).resolves.toBeUndefined();
         expect(session).toContain('kind: bug');
         expect(session).toContain('timebox: 30m');
         expect(session).toContain('first evidence: the cheapest reliable reproduction');
@@ -80,6 +83,15 @@ describe('preparing the companion', () => {
         expect(await readSession(cwd)).toBe(notes);
         expect(await readFile(path.join(cwd, 'AGENTS.md'), 'utf8')).toBe(company);
         expect(await readFile(path.join(cwd, '.gitignore'), 'utf8')).toBe('node_modules/\n.interview-companion/\n');
+    });
+
+    it('does not append a second gitignore entry when a slash variant already exists', async () => {
+        const cwd = await exercise();
+
+        await writeFile(path.join(cwd, '.gitignore'), '/.interview-companion\n');
+        await prepare(cwd, input);
+
+        expect(await readFile(path.join(cwd, '.gitignore'), 'utf8')).toBe('/.interview-companion\n');
     });
 
     it('replaces notes only on explicit reset while preserving company instructions', async () => {

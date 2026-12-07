@@ -4,13 +4,13 @@ Set up in the exercise directory before the interview timer starts. Use an inter
 
 ## Install and activate
 
-With Node.js 24 LTS and npm installed:
+With Node.js 20+ and npm installed:
 
 ```bash
 npx github:christianjtr/interview-companion
 ```
 
-The wizard suggests the project type from the directory; you confirm it, choose the exercise kind, and enter a time budget. Optional context lets you leave notes for the agent; it is not a substitute for the interviewer’s task or acceptance criteria. You can give the actual task to your agent after setup.
+The wizard suggests the project type from the directory; you confirm it, choose the exercise kind, and enter a time budget. Non-interactive: `--kind` `--codebase` `--timebox` `--yes`. Optional context lets you leave notes for the agent; it is not a substitute for the interviewer’s task or acceptance criteria. You can give the actual task to your agent after setup.
 
 The CLI prints an activation prompt. **Paste it into your coding agent even if files were successfully installed.** An existing root `AGENTS.md` is preserved, and agents differ in how they discover instructions.
 
@@ -32,13 +32,16 @@ An acknowledgment confirms the agent read the guidance; continue checking its ac
 .interview-companion/
   AGENTS.md          pairing and session rules
   PLAYBOOK.md        exercise routes, budget guidance, and phases
+  EVAL.md            silent self-check before sending a reply
   SAFETY.md          repository safety reference, opened when needed
   LOOPS.md           debugging and backoff reference
-  skills/README.md   optional stack-guidance rules
+  workflows/         existing vs greenfield extras
+  prompts/           optional phase prompts, opened on demand
+  skills/README.md   optional stack-guidance rules (not the delivery skill)
   SESSION.md         task, settings, clock updates, and notes
 ```
 
-The installer rewrites relative links to work inside this directory. Runtime guidance needs no original install path or network access. No technology skill is bundled or required.
+The installer rewrites relative links to work inside this directory. Runtime guidance needs no original install path or network access. No stack skill is bundled or required. The optional delivery skill under `skills/interview-companion/` is a second way to load the same playbooks; it is not a stack skill.
 
 If the exercise has no root `AGENTS.md`, setup creates a short pointer. If one exists, it remains untouched. The explicit activation prompt works in either case and asks the agent to respect the repository's own instructions.
 
@@ -63,8 +66,9 @@ During work, the agent updates the relevant session section when the task, setti
 Use a local checkout of the companion and open the exercise as your agent's working directory. Paste this, replacing the placeholders:
 
 ```text
-Read <companion>/playbooks/AGENTS.md and
-<companion>/playbooks/engineering/PLAYBOOK.md.
+Read <companion>/playbooks/AGENTS.md,
+<companion>/playbooks/engineering/PLAYBOOK.md, and
+<companion>/playbooks/engineering/EVAL.md.
 Exercise repository: <exercise>.
 Kind: <feature, bug, review, or design>. Codebase: <existing or greenfield>.
 Time budget: <duration>. Task and acceptance criteria: <brief>.

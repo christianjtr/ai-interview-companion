@@ -39,7 +39,7 @@ function wizard(cwd: string, binary: string, args: string[], steps: [string, str
     return new Promise((resolve, reject) => {
         const child = spawn(process.execPath, [binary, ...args], {
             cwd,
-            env: { ...process.env, NO_COLOR: '1' },
+            env: { ...process.env, NO_COLOR: '1', INTERVIEW_COMPANION_WIZARD: '1' },
             stdio: 'pipe',
         });
         let output = '';
@@ -78,6 +78,9 @@ describe('shipped CLI (run build before these tests)', () => {
         const { stdout } = await run('--help');
 
         expect(stdout).toContain('--reset-session');
+        expect(stdout).toContain('--kind');
+        expect(stdout).toContain('WHAT IT SETS UP');
+        expect(stdout).not.toContain('WHAT IT ENVIRONMENT SETS UP');
         expect(stdout).toContain('does not start any interview countdown.');
         expect(await readdir(cwd)).toEqual([]);
     });
@@ -98,6 +101,8 @@ describe('shipped CLI (run build before these tests)', () => {
         expect(stdout).toContain('SESSION REFRESHED');
         expect(stdout).toContain('COPY THIS PROMPT INTO YOUR AI AGENT');
         expect(stdout).toContain('.interview-companion/PLAYBOOK.md');
+        expect(stdout).toContain('.interview-companion/EVAL.md');
+        expect(stdout).not.toContain('    Read .interview-companion/AGENTS.md');
         expect(stdout).toContain('SUCCESS: Ready for activation.');
         expect(await readFile(path.join(sessionDir, 'SESSION.md'), 'utf8')).toBe(notes);
         expect(await readFile(path.join(cwd, 'AGENTS.md'), 'utf8')).toBe('# Company instructions');
@@ -111,6 +116,33 @@ describe('shipped CLI (run build before these tests)', () => {
         await expect(run('--reset')).rejects.toMatchObject({ code: 1, stderr: expect.stringContaining('Unknown argument: --reset') });
 
         expect(await readdir(cwd)).toEqual([]);
+    });
+
+    it('exits with an error when setup needs a wizard and stdin is not a terminal', async () => {
+        const { cwd, run } = await fixture();
+
+        await expect(run()).rejects.toMatchObject({
+            code: 1,
+            stderr: expect.stringContaining('No terminal detected'),
+        });
+
+        expect(await readdir(cwd)).toEqual([]);
+    });
+
+    it('completes non-interactive setup from flags', async () => {
+        const { cwd, run } = await fixture();
+
+        const { stdout } = await run('--kind', 'bug', '--codebase', 'greenfield', '--timebox', '90m', '--yes');
+
+        const session = await readFile(path.join(cwd, '.interview-companion', 'SESSION.md'), 'utf8');
+
+        expect(session).toContain('kind: bug');
+        expect(session).toContain('codebase: greenfield');
+        expect(session).toContain('timebox: 90m');
+        expect(session).toContain('Ask for the exercise and acceptance criteria');
+        expect(stdout).toContain('SUCCESS: Ready for activation.');
+        expect(await readFile(path.join(cwd, '.interview-companion', 'EVAL.md'), 'utf8')).toContain('Interview companion eval');
+        expect(await readFile(path.join(cwd, '.interview-companion', 'workflows', 'greenfield.md'), 'utf8')).toContain('Greenfield Workflow');
     });
 
     it('completes fresh setup with the chosen kind, normalized time and optional context', async () => {

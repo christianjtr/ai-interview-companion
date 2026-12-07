@@ -1,14 +1,14 @@
 import { intro, spinner } from '@clack/prompts';
 import pc from 'picocolors';
 import pkg from '../../package.json' with { type: 'json' };
+import { hasSetupFlags, parseArgs } from './args';
 import { prepare, readSession } from './prepare';
-import { finishSetup, runSetupWizard } from './wizard';
-import { sleep } from './utils/sleep';
+import { finishSetup, runFlagSetup, runSetupWizard } from './wizard';
 
 function printHelp(): void {
-  console.log(`
+    console.log(`
   ${pc.bgCyan(pc.black(pc.bold(' interview-companion ')))} ${pc.dim(`v${pkg.version}`)}
-  
+
   Prepare an AI-assisted coding interview harness.
 
   ${pc.bold('USAGE')}
@@ -18,11 +18,15 @@ function printHelp(): void {
     ${pc.cyan('-h, --help')}        ${pc.gray('Show this help menu')}
     ${pc.cyan('-v, --version')}     ${pc.gray('Show current version')}
     ${pc.cyan('--reset-session')}   ${pc.gray('Force start a new session, erasing saved notes')}
+    ${pc.cyan('--kind')}            ${pc.gray('feature | bug | review | design')}
+    ${pc.cyan('--codebase')}        ${pc.gray('existing | greenfield')}
+    ${pc.cyan('--timebox')}         ${pc.gray('Duration, e.g. 45m, 90, 1h 30m')}
+    ${pc.cyan('--yes')}             ${pc.gray('Skip optional context when using flags')}
 
-  ${pc.bold('WHAT IT ENVIRONMENT SETS UP')}
-    ${pc.blue('• .interview-companion/')}   ${pc.gray('Playbook routes, session data, and strategy')}
+  ${pc.bold('WHAT IT SETS UP')}
+    ${pc.blue('• .interview-companion/')}   ${pc.gray('Playbook routes, session data, and eval')}
     ${pc.blue('• AGENTS.md')}               ${pc.gray('Small onboarding pointer (if none exists)')}
-    ${pc.blue('• SESSION.md')}              ${pc.gray('Active log for decisions, constraints & time-budget')}
+    ${pc.blue('• SESSION.md')}              ${pc.gray('Active log for decisions, constraints, and time budget')}
 
   ${pc.bold('GUIDELINES')}
     • Running this setup ${pc.yellow('does not')} start any interview countdown.
@@ -32,52 +36,57 @@ function printHelp(): void {
 
   ${pc.bold('EXAMPLE')}
     ${pc.dim('$')} npx github:christianjtr/interview-companion
-    ${pc.dim('→')} Answer the architectural scope questions.
+    ${pc.dim('→')} Answer the repository, exercise, and time-budget questions.
     ${pc.dim('→')} Feed the generated activation prompt into your coding agent.
+    ${pc.dim('$')} npx github:christianjtr/interview-companion --kind bug --codebase existing --timebox 45m --yes
 `);
 }
 
 async function run(): Promise<void> {
-  const args = process.argv.slice(2);
+    const flags = parseArgs(process.argv.slice(2));
 
-  if (args.includes('-v') || args.includes('--version')) {
-    console.log(`interview-companion v${pkg.version}`);
-    return;
-  }
-  if (args.includes('-h') || args.includes('--help')) {
-    printHelp();
-    return;
-  }
+    if (flags.version) {
+        console.log(`interview-companion v${pkg.version}`);
+        return;
+    }
+    if (flags.help) {
+        printHelp();
+        return;
+    }
 
-  const unknown = args.filter((arg) => arg !== '--reset-session');
-  if (unknown.length > 0) {
-    throw new Error(`Unknown argument: ${unknown.join(' ')}. Use --help for usage.`);
-  }
+    intro(
+        `${pc.bgCyan(pc.black(pc.bold(' interview-companion ')))} ${pc.dim(`v${pkg.version}`)}`
+    );
 
-  intro(
-    `${pc.bgCyan(pc.black(pc.bold(' interview-companion ')))} ${pc.dim(`v${pkg.version}`)}`
-  );
+    const cwd = process.cwd();
 
-  const cwd = process.cwd();
-  const resetSession = args.includes('--reset-session');
+    if (!flags.resetSession && (await readSession(cwd)) !== undefined) {
+        const s = spinner();
+        s.start(pc.cyan('Found existing session. Refreshing harness files...'));
 
-  if (!resetSession && (await readSession(cwd)) !== undefined) {
-    const s = spinner();
-    s.start(pc.cyan('Found existing session. Re-indexing interview harness...'));
-    await sleep(500);
+        const result = await prepare(cwd);
 
-    const result = await prepare(cwd);
+        s.stop(pc.green('Harness files refreshed.'));
 
-    s.stop(pc.green('Harness context successfully refreshed!'));
+        finishSetup(result);
+        return;
+    }
 
-    finishSetup(result);
-    return;
-  }
+    if (hasSetupFlags(flags)) {
+        await runFlagSetup(cwd, flags);
+        return;
+    }
 
-  await runSetupWizard(cwd, resetSession);
+    if (process.stdin.isTTY !== true && process.env.INTERVIEW_COMPANION_WIZARD !== '1') {
+        throw new Error(
+            'No terminal detected. Pass --kind, --codebase, and --timebox, or run in a terminal. Use --help for usage.',
+        );
+    }
+
+    await runSetupWizard(cwd, flags.resetSession);
 }
 
 run().catch((err: unknown) => {
-  console.error(err instanceof Error ? err.message : err);
-  process.exit(1);
+    console.error(err instanceof Error ? err.message : err);
+    process.exit(1);
 });

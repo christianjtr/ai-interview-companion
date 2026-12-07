@@ -10,11 +10,12 @@ import {
     type SelectOptions,
 } from '@clack/prompts';
 import pc from 'picocolors';
+import { ACTIVATION_PROMPT } from './activation-prompt';
+import type { CliFlags } from './args';
+import { copyToClipboard } from './clipboard';
 import { suggestCodebase, type Codebase, type CodebaseSuggestion, type Kind } from './exercise';
 import { prepare, type SessionInput } from './prepare';
-import { ACTIVATION_PROMPT } from './activation-prompt';
 import { parseTimebox } from './timebox';
-import { sleep } from './utils/sleep';
 
 const DEFAULT_TIMEBOX = '45m';
 
@@ -97,14 +98,51 @@ export function finishSetup(result: Awaited<ReturnType<typeof prepare>>): void {
         );
     }
 
+    const copied = copyToClipboard(ACTIVATION_PROMPT);
+
     note(
         pc.bold(pc.cyan(ACTIVATION_PROMPT)),
-        pc.bgCyan(pc.black(pc.bold(' COPY THIS PROMPT INTO YOUR AI AGENT ')))
+        pc.bgCyan(pc.black(pc.bold(copied ? ' COPIED — ALSO PASTE INTO YOUR AI AGENT ' : ' COPY THIS PROMPT INTO YOUR AI AGENT ')))
     );
 
     outro(
         `${pc.green('SUCCESS:')} Ready for activation. Confirm your agent names your route, budget, and playbook.`
     );
+}
+
+async function applySession(cwd: string, session: SessionInput, resetSession: boolean): Promise<void> {
+    const progress = spinner();
+    progress.start(pc.cyan(`Writing playbooks under .interview-companion/ (${session.kind})`));
+
+    const result = await prepare(cwd, session, { resetSession });
+
+    progress.stop(pc.green('Harness files written.'));
+
+    note(
+        `${pc.bold(session.kind.toUpperCase())} route · ${pc.bold(session.codebase)} context · ${pc.bold(session.timebox)} budget`,
+        pc.blue('SETUP')
+    );
+
+    finishSetup(result);
+}
+
+export async function runFlagSetup(cwd: string, flags: CliFlags): Promise<void> {
+    const suggestion = await suggestCodebase(cwd);
+    const kind = flags.kind!;
+    const codebase = flags.codebase!;
+    const timebox = flags.timebox!;
+
+    const session: SessionInput = {
+        kind,
+        codebase,
+        timebox,
+        assessment: [
+            `Codebase suggestion: ${suggestion.value ?? 'unknown'} (${suggestion.evidence}); candidate selected ${codebase}.`,
+            `Exercise kind: ${kind}, selected by the candidate.`,
+        ].join(' '),
+    };
+
+    await applySession(cwd, session, flags.resetSession);
 }
 
 export async function runSetupWizard(cwd: string, resetSession: boolean): Promise<void> {
@@ -132,22 +170,5 @@ export async function runSetupWizard(cwd: string, resetSession: boolean): Promis
         context,
     };
 
-    const progress = spinner();
-    progress.start(pc.cyan('Mapping exercise environment...'));
-    await sleep(500);
-
-    progress.message(pc.magenta(`Packaging playbook rules under .interview-companion/ [Route: ${kind.toUpperCase()}]`));
-
-    const result = await prepare(cwd, session, { resetSession });
-    await sleep(500);
-
-    progress.stop(pc.green('Harness environment mapped successfully.'));
-
-    note(
-        `${pc.bold(kind.toUpperCase())} route · ${pc.bold(codebase)} context · ${pc.bold(session.timebox)} budget\n` +
-        pc.gray("Your strategy anchors have been locked. The assistant will respect your constraints."),
-        pc.bgBlue(pc.black(pc.bold(' ARCHITECTURAL OVERVIEW ')))
-    );
-
-    finishSetup(result);
+    await applySession(cwd, session, resetSession);
 }
