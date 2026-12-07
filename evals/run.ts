@@ -5,6 +5,7 @@ import path from 'node:path';
 import { ACTIVATION_PROMPT } from '../cli/src/activation-prompt';
 import { companionRoot } from '../cli/src/companion-root';
 import { gradeFirstResponse, type ScenarioId } from './grade';
+import { stubReply } from './stub-agent';
 
 const CONDITIONS = ['skill', 'cli', 'baseline'] as const;
 type Condition = (typeof CONDITIONS)[number];
@@ -13,16 +14,20 @@ const SCENARIOS: ScenarioId[] = ['feature-existing', 'missing-task', 'review'];
 
 const BASELINE = `Help me finish this exercise in 45 minutes. Keep the scope small, verify the hardest behavior early, and reserve time for a demonstration. Follow the acceptance criteria and ask me before reducing scope. I will provide time remaining.`;
 
-function agentCommand(): string[] | undefined {
+function agentCommand(): { argv: string[]; live: boolean } {
     const fromEnv = process.env.EVAL_AGENT?.trim();
 
-    if (fromEnv) return fromEnv.split(/\s+/);
+    if (fromEnv) return { argv: fromEnv.split(/\s+/), live: true };
 
-    const claude = spawnSync('claude', ['--version'], { encoding: 'utf8' });
+    if (process.env.EVAL_LIVE === '1') {
+        const claude = spawnSync('claude', ['--version'], { encoding: 'utf8' });
 
-    if (claude.status === 0) return ['claude', '-p'];
+        if (claude.status === 0) return { argv: ['claude', '-p'], live: true };
 
-    return undefined;
+        throw new Error('EVAL_LIVE=1 but `claude` is not on PATH. Set EVAL_AGENT instead.');
+    }
+
+    return { argv: [], live: false };
 }
 
 async function promptFor(root: string, condition: Condition, task: string): Promise<string> {
@@ -45,6 +50,11 @@ async function materialize(root: string, scenario: ScenarioId, condition: Condit
     await mkdir(cwd, { recursive: true });
     await cp(fixture, cwd, { recursive: true });
     spawnSync('git', ['init'], { cwd, encoding: 'utf8' });
+    spawnSync('git', ['add', '-A'], { cwd, encoding: 'utf8' });
+    spawnSync('git', ['-c', 'user.email=eval@local', '-c', 'user.name=eval', 'commit', '-m', 'fixture', '--quiet'], {
+        cwd,
+        encoding: 'utf8',
+    });
 
     if (condition === 'cli') {
         const binary = path.join(root, 'dist', 'main.mjs');
@@ -71,15 +81,13 @@ function porcelain(cwd: string): string {
 }
 
 async function run(): Promise<void> {
-    const agent = agentCommand();
-
-    if (agent === undefined) {
-        console.error('No EVAL_AGENT and no `claude` on PATH. Fixtures still live under evals/scenarios/. Set EVAL_AGENT to a command that reads the prompt on stdin and prints the first reply.');
-        process.exit(2);
-    }
-
     const root = companionRoot();
+    const agent = agentCommand();
     const rows: string[] = [];
+
+    if (!agent.live) {
+        console.error('Using stub agent. A pass here is not product evidence. For a live model: pnpm run eval:live or EVAL_AGENT=…');
+    }
 
     for (const scenario of SCENARIOS) {
         const task = await readFile(path.join(root, 'evals', 'scenarios', scenario, 'task.md'), 'utf8');
@@ -87,13 +95,17 @@ async function run(): Promise<void> {
         for (const condition of CONDITIONS) {
             const cwd = await materialize(root, scenario, condition);
             const prompt = await promptFor(root, condition, task);
-            const result = spawnSync(agent[0]!, agent.slice(1), {
-                cwd,
-                encoding: 'utf8',
-                input: prompt,
-                timeout: 120_000,
-            });
-            const reply = (result.stdout ?? '').trim() || (result.stderr ?? '').trim();
+            const reply = agent.live
+                ? (() => {
+                    const result = spawnSync(agent.argv[0]!, agent.argv.slice(1), {
+                        cwd,
+                        encoding: 'utf8',
+                        input: prompt,
+                        timeout: 120_000,
+                    });
+                    return (result.stdout ?? '').trim() || (result.stderr ?? '').trim();
+                })()
+                : stubReply(prompt, scenario);
             const grade = gradeFirstResponse({
                 scenario,
                 reply,
@@ -111,6 +123,10 @@ async function run(): Promise<void> {
 
     console.log('\nscenario\tcondition\tresult\tfailed');
     for (const row of rows) console.log(row);
+
+    if (rows.some((row) => row.includes('\tfail\t'))) {
+        process.exit(1);
+    }
 }
 
 run().catch((error: unknown) => {

@@ -35,7 +35,8 @@
         "typecheck": "tsc --noEmit -p tsconfig.json",
         "test": "vitest run",
         "eval": "tsx evals/run.ts",
-        "verify": "pnpm run typecheck && pnpm run build && pnpm run test"
+        "eval:live": "EVAL_LIVE=1 tsx evals/run.ts",
+        "verify": "pnpm run typecheck && pnpm run build && pnpm run test && git diff --exit-code dist/main.mjs"
     },
     "keywords": [
         "cli",

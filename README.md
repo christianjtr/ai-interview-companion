@@ -106,7 +106,7 @@ pnpm install --frozen-lockfile
 pnpm run verify
 ```
 
-Verification typechecks, rebuilds `dist/main.mjs`, and runs regression tests against the installer and shipped bundle. The GitHub install command uses that bundle; keep it in sync with source changes. Optional first-response evals: `pnpm run eval` (see [evals/README.md](evals/README.md)).
+Verification typechecks, rebuilds `dist/main.mjs`, runs tests, and fails if `dist/main.mjs` does not match the build. Keep that file in the same commit as CLI changes. Optional first-response evals: `pnpm run eval` uses a stub; `pnpm run eval:live` needs a model (see [evals/README.md](evals/README.md)).
 
 ## License
 

@@ -6,6 +6,16 @@ Three fixtures, three delivery conditions (skill, CLI, baseline prompt), determi
 pnpm run eval
 ```
 
-Set `EVAL_AGENT` to a command that reads the prompt on stdin and prints the first reply (`claude -p` is used if present). If neither is available, the command exits 2; the scenarios remain valid fixtures.
+Default: a **stub agent** with canned replies. A stub pass only proves the runner and grader wiring. It is not evidence that a real model follows the harness.
+
+Live model:
+
+```bash
+pnpm run eval:live
+# or
+EVAL_AGENT="claude -p" pnpm run eval
+```
+
+CI does not run a live eval.
 
 Checks (see `grade.ts`): git status only shows harness paths, length cap, kind and budget named, review has no code fence, missing-task asks instead of inventing a slice.

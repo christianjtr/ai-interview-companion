@@ -105,9 +105,15 @@ export function finishSetup(result: Awaited<ReturnType<typeof prepare>>): void {
         pc.bgCyan(pc.black(pc.bold(copied ? ' COPIED — ALSO PASTE INTO YOUR AI AGENT ' : ' COPY THIS PROMPT INTO YOUR AI AGENT ')))
     );
 
-    outro(
-        `${pc.green('SUCCESS:')} Ready for activation. Confirm your agent names your route, budget, and playbook.`
-    );
+    outro(setupOutro(copied));
+}
+
+export function setupOutro(copied: boolean): string {
+    if (copied) {
+        return `${pc.green('SUCCESS:')} Ready for activation. Confirm your agent names your route, budget, and playbook.`;
+    }
+
+    return `${pc.yellow('Clipboard unavailable.')} Paste the prompt above. Confirm your agent names your route, budget, and playbook.`;
 }
 
 async function applySession(cwd: string, session: SessionInput, resetSession: boolean): Promise<void> {

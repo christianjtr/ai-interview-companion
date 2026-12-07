@@ -77,7 +77,7 @@ async function run(): Promise<void> {
         return;
     }
 
-    if (process.stdin.isTTY !== true && process.env.INTERVIEW_COMPANION_WIZARD !== '1') {
+    if (process.stdin.isTTY !== true && !process.env.VITEST) {
         throw new Error(
             'No terminal detected. Pass --kind, --codebase, and --timebox, or run in a terminal. Use --help for usage.',
         );

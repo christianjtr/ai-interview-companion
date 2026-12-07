@@ -9,9 +9,9 @@ pnpm install --frozen-lockfile
 pnpm run verify
 ```
 
-`verify` typechecks, rebuilds `dist/main.mjs`, and runs tests against source and the shipped bundle. Commit an up-to-date `dist/main.mjs`; CI fails if it is dirty.
+`verify` typechecks, rebuilds `dist/main.mjs`, runs tests, then `git diff --exit-code dist/main.mjs`. If that last step fails, the bundle changed: include `dist/main.mjs` in the same commit.
 
-`pnpm run eval` runs first-response fixtures against `EVAL_AGENT` (or `claude -p`). Without an agent it exits 2; adding a scenario under `evals/scenarios/` does not require a live agent.
+`pnpm run eval` uses a stub agent (not product evidence). `pnpm run eval:live` or `EVAL_AGENT=…` runs a real model.
 
 ## Playbook set
 

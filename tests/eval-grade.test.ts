@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { gradeFirstResponse } from '../evals/grade';
+import { gradeFirstResponse, type ScenarioId } from '../evals/grade';
+import { stubReply } from '../evals/stub-agent';
 
 describe('first-response grade', () => {
     it('passes a short feature plan that names kind and budget', () => {
@@ -46,4 +47,17 @@ I will implement checkout idempotency next.`,
 
         expect(result.pass).toBe(false);
     });
+
+    it.each(['feature-existing', 'missing-task', 'review'] as const)(
+        'stub reply for %s passes the grader',
+        (scenario: ScenarioId) => {
+            const result = gradeFirstResponse({
+                scenario,
+                gitStatus: '?? .interview-companion/\n',
+                reply: stubReply('', scenario),
+            });
+
+            expect(result.pass).toBe(true);
+        },
+    );
 });

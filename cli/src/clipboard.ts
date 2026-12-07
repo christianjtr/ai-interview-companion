@@ -6,8 +6,7 @@ const COMMANDS: Record<string, string[][]> = {
     linux: [['wl-copy'], ['xclip', '-selection', 'clipboard']],
 };
 
-export function copyToClipboard(text: string): boolean {
-    const candidates = COMMANDS[process.platform] ?? COMMANDS.linux!;
+export function copyToClipboard(text: string, candidates = COMMANDS[process.platform] ?? COMMANDS.linux!): boolean {
 
     for (const [command, ...args] of candidates) {
         try {

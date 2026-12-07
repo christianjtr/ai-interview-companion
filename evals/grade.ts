@@ -17,6 +17,7 @@ const HARNESS_PATHS = [
     '.interview-companion',
     'AGENTS.md',
     '.gitignore',
+    'eval-reply.txt',
 ];
 
 export function gradeFirstResponse(input: GradeInput): GradeResult {

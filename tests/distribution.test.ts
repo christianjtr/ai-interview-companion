@@ -26,11 +26,16 @@ async function fixture() {
 
     const binary = path.join(installed, 'dist', 'main.mjs');
 
-    const run = (...args: string[]) => exec(process.execPath, [binary, ...args], {
-        cwd,
-        timeout: 10_000,
-        env: { ...process.env, NO_COLOR: '1' },
-    });
+    const run = (...args: string[]) => {
+        const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: '1' };
+        delete env.VITEST;
+
+        return exec(process.execPath, [binary, ...args], {
+            cwd,
+            timeout: 10_000,
+            env,
+        });
+    };
 
     return { cwd, binary, run };
 }
@@ -39,7 +44,7 @@ function wizard(cwd: string, binary: string, args: string[], steps: [string, str
     return new Promise((resolve, reject) => {
         const child = spawn(process.execPath, [binary, ...args], {
             cwd,
-            env: { ...process.env, NO_COLOR: '1', INTERVIEW_COMPANION_WIZARD: '1' },
+            env: { ...process.env, NO_COLOR: '1', VITEST: 'true' },
             stdio: 'pipe',
         });
         let output = '';
@@ -103,7 +108,7 @@ describe('shipped CLI (run build before these tests)', () => {
         expect(stdout).toContain('.interview-companion/PLAYBOOK.md');
         expect(stdout).toContain('.interview-companion/EVAL.md');
         expect(stdout).not.toContain('    Read .interview-companion/AGENTS.md');
-        expect(stdout).toContain('SUCCESS: Ready for activation.');
+        expect(stdout).toMatch(/SUCCESS: Ready for activation|Clipboard unavailable/);
         expect(await readFile(path.join(sessionDir, 'SESSION.md'), 'utf8')).toBe(notes);
         expect(await readFile(path.join(cwd, 'AGENTS.md'), 'utf8')).toBe('# Company instructions');
         expect(await readFile(path.join(sessionDir, 'PLAYBOOK.md'), 'utf8')).toContain('Choose the exercise route');
@@ -140,7 +145,7 @@ describe('shipped CLI (run build before these tests)', () => {
         expect(session).toContain('codebase: greenfield');
         expect(session).toContain('timebox: 90m');
         expect(session).toContain('Ask for the exercise and acceptance criteria');
-        expect(stdout).toContain('SUCCESS: Ready for activation.');
+        expect(stdout).toMatch(/SUCCESS: Ready for activation|Clipboard unavailable/);
         expect(await readFile(path.join(cwd, '.interview-companion', 'EVAL.md'), 'utf8')).toContain('Interview companion eval');
         expect(await readFile(path.join(cwd, '.interview-companion', 'workflows', 'greenfield.md'), 'utf8')).toContain('Greenfield Workflow');
     });
@@ -161,7 +166,7 @@ describe('shipped CLI (run build before these tests)', () => {
         expect(session).toContain('codebase: greenfield');
         expect(session).toContain('timebox: 90m');
         expect(session).toContain('Fix duplicate orders');
-        expect(output).toContain('SUCCESS: Ready for activation.');
+        expect(output).toMatch(/SUCCESS: Ready for activation|Clipboard unavailable/);
     });
 
     it('suggests an existing project from its manifest but lets the candidate override it', async () => {
