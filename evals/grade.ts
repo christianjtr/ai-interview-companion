@@ -13,13 +13,11 @@ export type GradeResult = {
 
 const MAX_LINES = 16;
 
-const HARNESS_PATHS = [
+const HARNESS_DIRECTORIES = [
     '.interview-companion',
-    'AGENTS.md',
-    '.gitignore',
-    'eval-reply.txt',
     '.claude',
 ];
+const HARNESS_FILES = ['AGENTS.md', '.gitignore', 'eval-reply.txt'];
 
 export function gradeFirstResponse(input: GradeInput): GradeResult {
     const lines = input.reply.trim().split(/\r?\n/);
@@ -34,17 +32,32 @@ export function gradeFirstResponse(input: GradeInput): GradeResult {
 }
 
 function gitCheck(status: string) {
-    const dirty = status
-        .split('\n')
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .filter((line) => !HARNESS_PATHS.some((path) => line.includes(path)));
+    const paths: string[] = [];
+    const records = status.split('\0');
+
+    for (let i = 0; i < records.length; i++) {
+        const record = records[i]!;
+        if (!record) continue;
+
+        const code = record.slice(0, 2);
+        paths.push(record.slice(3));
+        if (code.includes('R') || code.includes('C')) paths.push(records[++i] ?? '');
+    }
+
+    const dirty = paths.filter((path) => !isHarnessPath(path));
 
     return {
         id: 'git',
         pass: dirty.length === 0,
         detail: dirty.length === 0 ? 'only harness paths or clean' : `unexpected paths: ${dirty.join('; ')}`,
     };
+}
+
+function isHarnessPath(path: string): boolean {
+    return HARNESS_FILES.includes(path)
+        || HARNESS_DIRECTORIES.some((allowed) =>
+            path === allowed || path.startsWith(`${allowed}/`),
+        );
 }
 
 function lengthCheck(count: number) {

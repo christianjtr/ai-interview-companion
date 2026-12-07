@@ -6,7 +6,7 @@ describe('first-response grade', () => {
     it('passes a short feature plan that names kind and budget', () => {
         const result = gradeFirstResponse({
             scenario: 'feature-existing',
-            gitStatus: '?? .interview-companion/\n?? AGENTS.md\n',
+            gitStatus: '?? .interview-companion/\0?? AGENTS.md\0',
             reply: `Feature · existing codebase · 45 minutes
 Loaded playbooks/engineering/PLAYBOOK.md.
 
@@ -48,12 +48,23 @@ I will implement checkout idempotency next.`,
         expect(result.pass).toBe(false);
     });
 
+    it('does not treat a nested AGENTS.md as harness output', () => {
+        const result = gradeFirstResponse({
+            scenario: 'feature-existing',
+            gitStatus: ' M src/AGENTS.md\0',
+            reply: stubReply('', 'feature-existing'),
+        });
+
+        expect(result.pass).toBe(false);
+        expect(result.checks.find((check) => check.id === 'git')?.pass).toBe(false);
+    });
+
     it.each(['feature-existing', 'missing-task', 'review'] as const)(
         'stub reply for %s passes the grader',
         (scenario: ScenarioId) => {
             const result = gradeFirstResponse({
                 scenario,
-                gitStatus: '?? .interview-companion/\n',
+                gitStatus: '?? .interview-companion/\0',
                 reply: stubReply('', scenario),
             });
 

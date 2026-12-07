@@ -10,13 +10,19 @@ For the thinking behind this approach, see [Approach](playbooks/APPROACH.md).
 
 ## Start in your exercise repository
 
-With Node.js 20+, npm, git, and network access to GitHub, run this **before the timer starts**:
+With Node.js 20+ and npm, install the published package **after its first release**:
+
+```bash
+npx interview-companion
+```
+
+Until then, install directly from GitHub (requires Git):
 
 ```bash
 npx github:christianjtr/interview-companion
 ```
 
-There is no npm package yet. Each run clones this repo.
+That source install builds the CLI and installs build dependencies during installation. The published package includes the CI-built CLI and does not build on the candidate's machine.
 
 Answer three questions, then optionally add context:
 
@@ -106,7 +112,7 @@ pnpm run verify
 
 Changes go through pull requests to `main` (see [Contributing](CONTRIBUTING.md)). Do not push to `main`.
 
-Verification typechecks, rebuilds `dist/main.mjs`, runs tests, and fails if `dist/main.mjs` does not match the build. Keep that file in the same commit as CLI changes. Optional first-response evals: `pnpm run eval` uses a stub; `pnpm run eval:live` needs a model (see [evals/README.md](evals/README.md)).
+Verification typechecks, builds the ignored `dist/main.mjs`, runs tests, and checks that the delivered skill playbooks are current. Do not commit `dist/`; CI builds it into the npm package. Releases publish from GitHub Actions after the package's npm trusted publisher is configured (see [Contributing](CONTRIBUTING.md)). Optional first-response evals: `pnpm run eval` uses a stub; `pnpm run eval:live` needs a model (see [evals/README.md](evals/README.md)).
 
 ## License
 

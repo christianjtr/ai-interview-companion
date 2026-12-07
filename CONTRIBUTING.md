@@ -11,7 +11,15 @@ pnpm install --frozen-lockfile
 pnpm run verify
 ```
 
-`verify` syncs playbooks into `skills/interview-companion/playbooks`, typechecks, rebuilds `dist/main.mjs`, runs tests, then fails if `dist/main.mjs` or the skill playbooks are dirty or untracked. Include those files in the same commit.
+`verify` syncs playbooks into `skills/interview-companion/playbooks`, typechecks, builds the ignored `dist/main.mjs`, and runs tests. In CI it also fails if the generated skill playbooks are not committed. Commit changed skill playbooks; do not commit `dist/`.
+
+## Publish
+
+The `publish.yml` workflow verifies and publishes a version when a GitHub Release is published. Its tag must match the version in `package.json` (for example, `v1.0.1`). It uses npm trusted publishing; no long-lived npm token is stored in GitHub.
+
+The npm package must exist before trusted publishing can be configured. Bootstrap the package once with an authenticated public npm publish, then configure npm's Trusted Publisher for GitHub Actions: user `christianjtr`, repository `interview-companion`, workflow `publish.yml`, with direct publishing allowed. After that, publish releases through GitHub Actions. npm's trusted publisher setup is external to this repository.
+
+The first published version is a bootstrap; the first automated release must use a new version.
 
 `pnpm run eval` uses a stub agent (not product evidence). `pnpm run eval:live` or `EVAL_AGENT=…` runs a real model.
 

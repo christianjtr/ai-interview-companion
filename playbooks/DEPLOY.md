@@ -4,11 +4,19 @@ Set up in the exercise directory before the interview timer starts. Use an inter
 
 ## Install and activate
 
-With Node.js 20+, npm, git, and GitHub access:
+After the first npm release, with Node.js 20+ and npm:
+
+```bash
+npx interview-companion
+```
+
+Until then, install directly from GitHub (requires Git):
 
 ```bash
 npx github:christianjtr/interview-companion
 ```
+
+The GitHub source install builds the CLI and installs build dependencies during installation. The published npm package contains the CI-built CLI and avoids that build step.
 
 The wizard suggests the project type from the directory; you confirm it, choose the exercise kind, and enter a time budget. Non-interactive: `--kind` `--codebase` `--timebox`. Optional context lets you leave notes for the agent; it is not a substitute for the interviewer’s task or acceptance criteria. You can give the actual task to your agent after setup.
 

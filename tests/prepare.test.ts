@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { access, chmod, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { prepare, readSession, type SessionInput } from '../cli/src/prepare';
@@ -106,6 +106,31 @@ describe('preparing the companion', () => {
         expect(await readFile(path.join(cwd, '.git', 'info', 'exclude'), 'utf8')).toContain('.interview-companion/');
     });
 
+    it('uses the repository exclude file in a linked worktree', async () => {
+        const repo = await exercise();
+        const worktree = `${repo}-worktree`;
+        directories.push(worktree);
+
+        spawnSync('git', ['init', repo], { encoding: 'utf8' });
+        spawnSync('git', ['-C', repo, '-c', 'user.name=test', '-c', 'user.email=test@example.com', 'commit', '--allow-empty', '-m', 'init'], {
+            encoding: 'utf8',
+        });
+        const added = spawnSync('git', ['-C', repo, 'worktree', 'add', '--detach', worktree], { encoding: 'utf8' });
+        expect(added.status).toBe(0);
+        expect((await stat(path.join(worktree, '.git'))).isFile()).toBe(true);
+
+        await writeFile(path.join(worktree, '.gitignore'), 'keep-me\n');
+        await prepare(worktree, input);
+
+        const exclude = spawnSync('git', ['rev-parse', '--git-path', 'info/exclude'], {
+            cwd: worktree,
+            encoding: 'utf8',
+        }).stdout.trim();
+
+        expect(await readFile(path.join(worktree, '.gitignore'), 'utf8')).toBe('keep-me\n');
+        expect(await readFile(path.resolve(worktree, exclude), 'utf8')).toContain('.interview-companion/');
+    });
+
     it('replaces notes only on explicit reset while preserving company instructions', async () => {
         const cwd = await exercise();
 
@@ -120,6 +145,23 @@ describe('preparing the companion', () => {
         expect(session).toContain('Design {{setup}} literally.');
         expect(session).not.toContain('Old notes');
         expect(await readFile(path.join(cwd, 'AGENTS.md'), 'utf8')).toBe('# Company');
+    });
+
+    it('preserves session notes if a reset cannot create its replacement', async () => {
+        const cwd = await exercise();
+        await prepare(cwd, input);
+
+        const base = path.join(cwd, '.interview-companion');
+        const original = await readSession(cwd);
+        await chmod(base, 0o555);
+
+        try {
+            await expect(prepare(cwd, { ...input, context: 'replacement' }, { resetSession: true }))
+                .rejects.toMatchObject({ code: 'EACCES' });
+            expect(await readSession(cwd)).toBe(original);
+        } finally {
+            await chmod(base, 0o755);
+        }
     });
 
     it('asks the agent for missing task details instead of inventing a slice', async () => {

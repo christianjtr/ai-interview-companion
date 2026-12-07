@@ -1,11 +1,19 @@
 import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 
 const output = execSync(
-    'git status --porcelain -- dist/main.mjs skills/interview-companion/playbooks',
+    'git status --porcelain -- skills/interview-companion/playbooks',
     { encoding: 'utf8' },
 );
 
-if (output.trim() !== '') {
+if (process.env.CI && output.trim() !== '') {
     console.error(output);
     process.exit(1);
 }
+
+if (!existsSync('dist/main.mjs')) {
+    console.error('dist/main.mjs was not built.');
+    process.exit(1);
+}
+
+execSync('git check-ignore --quiet dist/main.mjs');

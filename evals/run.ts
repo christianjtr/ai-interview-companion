@@ -83,7 +83,7 @@ async function materialize(root: string, scenario: ScenarioId, condition: Condit
 }
 
 function porcelain(cwd: string): string {
-    const result = spawnSync('git', ['status', '--porcelain'], { cwd, encoding: 'utf8' });
+    const result = spawnSync('git', ['status', '--porcelain', '-z'], { cwd, encoding: 'utf8' });
     return result.stdout ?? '';
 }
 

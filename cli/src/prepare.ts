@@ -1,7 +1,12 @@
-import { mkdir, readFile, writeFile, appendFile, stat } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { mkdir, readFile, writeFile, appendFile, stat, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { companionRoot } from './companion-root';
 import type { Codebase, Kind } from './exercise';
+
+const execFileAsync = promisify(execFile);
 
 export type SessionInput = {
     kind: Kind;
@@ -118,15 +123,22 @@ async function appendIgnoreLine(file: string): Promise<void> {
 }
 
 async function ignoreCompanion(cwd: string): Promise<void> {
-    try {
-        const git = await stat(path.join(cwd, '.git'));
+    let git: Awaited<ReturnType<typeof stat>> | undefined;
 
-        if (git.isDirectory()) {
-            await appendIgnoreLine(path.join(cwd, '.git', 'info', 'exclude'));
-            return;
-        }
+    try {
+        git = await stat(path.join(cwd, '.git'));
     } catch (error) {
         if (!hasCode(error, 'ENOENT')) throw error;
+    }
+
+    if (git) {
+        const { stdout } = await execFileAsync(
+            'git',
+            ['rev-parse', '--git-path', 'info/exclude'],
+            { cwd, encoding: 'utf8' },
+        );
+        await appendIgnoreLine(path.resolve(cwd, stdout.trim()));
+        return;
     }
 
     try {
@@ -137,6 +149,18 @@ async function ignoreCompanion(cwd: string): Promise<void> {
     }
 
     await appendIgnoreLine(path.join(cwd, '.gitignore'));
+}
+
+async function replaceSession(file: string, content: string): Promise<void> {
+    const temporary = `${file}.${randomUUID()}.tmp`;
+
+    try {
+        await writeFile(temporary, content, { encoding: 'utf8', flag: 'wx' });
+        await rename(temporary, file);
+    } catch (error) {
+        await rm(temporary, { force: true }).catch(() => undefined);
+        throw error;
+    }
 }
 
 export async function prepare(cwd: string, session?: SessionInput, options: { resetSession?: boolean } = {}): Promise<{ wrotePointer: boolean; preservedSession: boolean }> {
@@ -174,10 +198,12 @@ export async function prepare(cwd: string, session?: SessionInput, options: { re
 
         const content = template.replace(/\{\{(setup|brief)\}\}/g, (_, key: string) => values[key] ?? '');
 
-        await writeFile(path.join(destination, 'SESSION.md'), content, {
-            encoding: 'utf8',
-            flag: options.resetSession ? 'w' : 'wx',
-        });
+        const sessionPath = path.join(destination, 'SESSION.md');
+        if (options.resetSession) {
+            await replaceSession(sessionPath, content);
+        } else {
+            await writeFile(sessionPath, content, { encoding: 'utf8', flag: 'wx' });
+        }
     }
 
     await ignoreCompanion(cwd);

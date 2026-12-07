@@ -1,4 +1,4 @@
-import { cp } from 'node:fs/promises';
+import { cp, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { companionRoot } from './companion-root';
 
@@ -7,6 +7,7 @@ export async function syncSkillPlaybooks(): Promise<string> {
     const from = path.join(root, 'playbooks');
     const to = path.join(root, 'skills', 'interview-companion', 'playbooks');
 
+    await rm(to, { recursive: true, force: true });
     await cp(from, to, { recursive: true });
 
     return to;
