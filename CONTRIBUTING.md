@@ -4,7 +4,7 @@ Do not push to `main`. Open a pull request against `main`. The `verify` check mu
 
 ## Verify
 
-Use Node.js 24 LTS and pnpm 12.8.1 (consumers of the CLI need Node.js 20+).
+Use Node.js 24 LTS and pnpm 12.8.1 (consumers of the CLI need Node.js 22+).
 
 ```bash
 pnpm install --frozen-lockfile

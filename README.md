@@ -10,7 +10,7 @@ For the thinking behind this approach, see [Approach](playbooks/APPROACH.md).
 
 ## Start in your exercise repository
 
-With Node.js 20+ and npm, install the published package **after its first release**:
+With Node.js 22+ and npm, install the published package **after its first release**:
 
 ```bash
 npx ai-interview-companion
@@ -105,7 +105,7 @@ The goal is better decisions with less effort. There is no completed candidate s
 
 ## Development
 
-Use Node.js 24 LTS and pnpm 12.8.1 to develop. The installed CLI runs on Node.js 20+.
+Use Node.js 24 LTS and pnpm 12.8.1 to develop. The installed CLI runs on Node.js 22+.
 
 ```bash
 pnpm install --frozen-lockfile

@@ -4,7 +4,7 @@ Set up in the exercise directory before the interview timer starts. Use an inter
 
 ## Install and activate
 
-After the first npm release, with Node.js 20+ and npm:
+After the first npm release, with Node.js 22+ and npm:
 
 ```bash
 npx ai-interview-companion
