@@ -35,8 +35,6 @@
         "prepare": "npm run build",
         "typecheck": "tsc --noEmit -p tsconfig.json",
         "test": "vitest run",
-        "eval": "tsx evals/run.ts",
-        "eval:live": "EVAL_LIVE=1 tsx evals/run.ts",
         "sync-skill": "tsx cli/src/sync-skill.ts",
         "verify": "pnpm run sync-skill && pnpm run typecheck && pnpm run build && pnpm run test && tsx cli/src/check-artifacts.ts"
     },

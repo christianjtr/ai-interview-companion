@@ -71,7 +71,7 @@ async function askTimebox() {
 
 async function askForContext() {
     return text({
-        message: `Exercise context? ${pc.gray('(Optional brief for your AI assistant)')}`,
+        message: `Exercise context? ${pc.gray('(Plain text read by your agent; no secrets or private material unless allowed)')}`,
         placeholder: 'Constraints, acceptance criteria, specific goals...',
     });
 }

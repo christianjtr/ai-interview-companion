@@ -30,12 +30,12 @@ Answer three questions, then optionally add context:
 Repository?       Existing codebase / Greenfield
 Exercise?         Feature / Bug / Review / Design
 Time budget?      45m  (also accepts 90 or 1h 30m)
-Exercise context? Optional — notes to the agent; give it the actual task here or later
+Exercise context? Optional — saved as plain text for your agent; no secrets or private material unless allowed
 ```
 
 These are independent choices: **repository** describes what you are starting from; **exercise** describes what you are asked to do. Any combination is possible.
 
-**Paste the activation prompt into your coding agent.** The CLI tries to copy it; if that fails, copy from the terminal. Files on disk are not the same as the agent loading them. Check that the reply names kind, budget, and `.ai-interview-companion/PLAYBOOK.md`. `EVAL.md` is a self-check the agent is asked to run; nothing enforces it.
+**Paste the activation prompt into your coding agent.** The CLI tries to copy it; if that fails, copy from the terminal. Files on disk are not the same as the agent loading them. Check that the reply names kind, codebase, budget, and `.ai-interview-companion/PLAYBOOK.md`. `EVAL.md` is a self-check the agent is asked to run; nothing enforces it.
 
 If your agent can load skills, install [`skills/ai-interview-companion/`](skills/ai-interview-companion/SKILL.md) so `SKILL.md` and its sibling `playbooks/` stay together. That is a delivery adapter, not a stack skill, and it does not replace the CLI. Non-interactive setup: `--kind` `--codebase` `--timebox`.
 
@@ -99,9 +99,9 @@ Sessions created by versions before the rename remain in `.interview-companion/`
 - [Playbook](playbooks/engineering/PLAYBOOK.md) — exercise routes, budgeting, and engineering phases.
 - [Eval](playbooks/engineering/EVAL.md) — silent self-check the agent runs on its own reply.
 - [Pilot guide](playbooks/community/PILOT.md) — test whether the companion improves on a simple baseline prompt.
-- [Contributing](CONTRIBUTING.md) — verify, playbook set, eval fixtures.
+- [Contributing](CONTRIBUTING.md) — verify and the playbook source set.
 
-The goal is better decisions with less effort. There is no completed candidate study. [`pnpm run eval`](evals/README.md) with the stub only checks the runner. The [pilot](playbooks/community/PILOT.md) is a protocol, not a result.
+The goal is better decisions with less effort. There is no completed candidate study. The [pilot](playbooks/community/PILOT.md) is a protocol, not a result.
 
 ## Development
 
@@ -114,7 +114,7 @@ pnpm run verify
 
 Changes go through pull requests to `main` (see [Contributing](CONTRIBUTING.md)). Do not push to `main`.
 
-Verification typechecks, builds the ignored `dist/main.mjs`, runs tests, and checks that the delivered skill playbooks are current. Do not commit `dist/`; CI builds it into the npm package. Releases publish from GitHub Actions after the package's npm trusted publisher is configured (see [Contributing](CONTRIBUTING.md)). Optional first-response evals: `pnpm run eval` uses a stub; `pnpm run eval:live` needs a model (see [evals/README.md](evals/README.md)).
+Verification typechecks, builds the ignored `dist/main.mjs`, runs tests, and checks that the delivered skill playbooks are current. Do not commit `dist/`; CI builds it into the npm package. Releases publish from GitHub Actions after the package's npm trusted publisher is configured (see [Contributing](CONTRIBUTING.md)).
 
 ## License
 

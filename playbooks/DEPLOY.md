@@ -18,7 +18,7 @@ npx github:christianjtr/ai-interview-companion
 
 The GitHub source install builds the CLI and installs build dependencies during installation. The published npm package contains the CI-built CLI and avoids that build step.
 
-The wizard suggests the project type from the directory; you confirm it, choose the exercise kind, and enter a time budget. Non-interactive: `--kind` `--codebase` `--timebox`. Optional context lets you leave notes for the agent; it is not a substitute for the interviewer’s task or acceptance criteria. You can give the actual task to your agent after setup.
+The wizard suggests the project type from the directory; you confirm it, choose the exercise kind, and enter a time budget. Non-interactive: `--kind` `--codebase` `--timebox`. Optional context is saved as plain text and read by your agent; do not include secrets or private interview material unless you are allowed to share it. It is not a substitute for the interviewer’s task or acceptance criteria. You can give the actual task to your agent after setup.
 
 The CLI prints an activation prompt and tries to copy it. **Paste it into your coding agent even if files were successfully installed.** An existing root `AGENTS.md` is preserved, and agents differ in how they discover instructions.
 
