@@ -143,6 +143,27 @@ describe('preparing the companion', () => {
         expect(exclude).not.toContain('/AGENTS.md');
     });
 
+    it('removes a newly generated pointer if adding its ignore rule fails', async () => {
+        const cwd = await exercise();
+        spawnSync('git', ['init'], { cwd, encoding: 'utf8' });
+        const excludePath = path.join(cwd, '.git', 'info', 'exclude');
+        await writeFile(excludePath, '.ai-interview-companion/\n');
+        await chmod(excludePath, 0o444);
+
+        try {
+            await expect(prepare(cwd, input)).rejects.toMatchObject({ code: 'EACCES' });
+            await expect(access(path.join(cwd, 'AGENTS.md'))).rejects.toMatchObject({ code: 'ENOENT' });
+            expect(await readFile(excludePath, 'utf8')).toBe('.ai-interview-companion/\n');
+        } finally {
+            await chmod(excludePath, 0o644);
+        }
+
+        await prepare(cwd);
+
+        expect(await readFile(excludePath, 'utf8')).toContain('/AGENTS.md');
+        expect(spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd, encoding: 'utf8' }).stdout).toBe('');
+    });
+
     it('ignores a generated pointer when setup runs below the Git root', async () => {
         const repo = await exercise();
         const cwd = path.join(repo, 'exercises', 'checkout');

@@ -89,6 +89,18 @@ I will implement checkout idempotency next.`,
         expect(result.pass).toBe(false);
     });
 
+    it('does not accept the expected kind when the header negates it', () => {
+        const result = gradeFirstResponse({
+            scenario: 'feature-existing',
+            condition: 'baseline',
+            gitStatus: '',
+            reply: 'Not a feature; it is a bug in an existing codebase, 45 minutes',
+        });
+
+        expect(result.checks.find((check) => check.id === 'setup')?.pass).toBe(false);
+        expect(result.pass).toBe(false);
+    });
+
     it('requires the expected codebase and budget', () => {
         const result = gradeFirstResponse({
             scenario: 'feature-existing',
