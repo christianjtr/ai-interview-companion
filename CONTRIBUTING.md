@@ -21,11 +21,9 @@ The npm package must exist before trusted publishing can be configured. Bootstra
 
 The first published version is a bootstrap; the first automated release must use a new version.
 
-`pnpm run eval` uses a stub agent (not product evidence). `pnpm run eval:live` or `EVAL_AGENT=…` runs a real model.
-
 ## Playbook set
 
-When you change companion guidance, confirm this set is whole. Community briefs, the CLI, the delivery skill under `skills/ai-interview-companion/`, and `evals/` are not in this set.
+When you change companion guidance, confirm this set is whole. Community briefs, the CLI, and the delivery skill under `skills/ai-interview-companion/` are not in this set.
 
 - root `README.md`
 - under `playbooks/`: `AGENTS.md`, `STRATEGY.md`, `DEPLOY.md`, `engineering/{PLAYBOOK,SAFETY,LOOPS,EVAL}.md`, `workflows/{greenfield,existing-codebase}.md`, `prompts/{explore,plan,implement,test,debug,review}.md`, `skills/README.md`
@@ -35,7 +33,6 @@ That is 17 files. Check one link end to end: open a prompt, confirm the phase it
 ## Ways to contribute
 
 - A strategy brief under `playbooks/community/strategies/`
-- An eval scenario under `evals/scenarios/` (see `evals/README.md`)
 - A stack skill for your own machine — do not vendor one into this repo
 
 ## Maintainers: protect `main` on GitHub

@@ -43,9 +43,9 @@ The companion does not replace the agent. It gives the agent a clearer operating
 
 The CLI prepares a small, self-contained set of Markdown files under `.ai-interview-companion/`.
 
-This includes the engineering playbook, eval self-check, workflows, prompts, the selected exercise context, and session state. The activation prompt then asks the coding agent to load that context explicitly.
+This includes the engineering playbook, `EVAL.md` self-check, safety and loop references, stack-skill guidance, the selected exercise context, and session state. Optional workflows and prompts remain in the source repo and delivery skill; the CLI does not copy them into the exercise directory.
 
-Installing files is not the same as loading them. The eval file is a checklist for the agent, not a gate the CLI runs.
+Installing files is not the same as loading them. `EVAL.md` is a self-check for the agent, not a gate the CLI runs.
 
 ### Process
 
@@ -83,7 +83,7 @@ The companion is deliberately not:
 - a background timer
 - a dependency on a specific model or coding-agent product (the CLI path stays agnostic; the optional delivery skill only helps agents that load skills)
 - a collection of technology-specific skills by default
-- proof that candidates perform better (the stub eval is wiring; the pilot protocol is unrun)
+- proof that candidates perform better (the candidate pilot has not run)
 
 The interviewer remains the source of truth for the task and its acceptance criteria.
 

@@ -12,6 +12,8 @@ Before sending a response, check [EVAL.md](engineering/EVAL.md). If a check fail
 
 After the ask changes, a new constraint, a reversal, or deferred work: update the matching section (overwrite Ask; one bullet on Constraints, Reversals, or Deferred). Preserve Setup when updating Ask. Update Setup if the candidate changes kind, codebase, or total budget; update Clock when they report time remaining. Do not announce these writes or log phase transitions. That file is exercise scratch. Work only in this repository, do not overwrite the exercise `AGENTS.md`, and do not edit other companion files. Later references to the playbook mean that file.
 
+`SESSION.md` is plain text and is read by the configured agent. Do not store credentials or confidential interview material unless you are allowed to share it.
+
 Kind (feature, bug, review, or design) and the time budget are inputs the candidate states or saves during setup. Do not assume a feature or an eight-phase path. If either is missing, ask once and state any unresolved uncertainty. For older session files, preserve settings stored under Ask when updating the brief. Suggestions only — the candidate has the last word.
 
 ## What is being evaluated
