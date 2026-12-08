@@ -94,7 +94,7 @@ I will implement checkout idempotency next.`,
             scenario: 'feature-existing',
             condition: 'baseline',
             gitStatus: '',
-            reply: 'Not a feature; it is a bug in an existing codebase, 45 minutes',
+            reply: 'Feature? No, this is a bug · existing codebase · 45 minutes',
         });
 
         expect(result.checks.find((check) => check.id === 'setup')?.pass).toBe(false);
