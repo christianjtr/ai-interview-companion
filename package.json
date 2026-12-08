@@ -1,21 +1,21 @@
 {
-    "name": "interview-companion",
+    "name": "ai-interview-companion",
     "version": "1.0.0",
     "description": "A tactical CLI companion for time-boxed technical interviews. You lead. The agent accelerates.",
     "author": "Christian <https://github.com/christianjtr>",
-    "homepage": "https://github.com/christianjtr/interview-companion#readme",
+    "homepage": "https://github.com/christianjtr/ai-interview-companion#readme",
     "license": "MIT",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/christianjtr/interview-companion.git"
+        "url": "git+https://github.com/christianjtr/ai-interview-companion.git"
     },
     "bugs": {
-        "url": "https://github.com/christianjtr/interview-companion/issues"
+        "url": "https://github.com/christianjtr/ai-interview-companion/issues"
     },
     "type": "module",
     "main": "./dist/main.mjs",
     "bin": {
-        "interview-companion": "./dist/main.mjs"
+        "ai-interview-companion": "./dist/main.mjs"
     },
     "files": [
         "dist",

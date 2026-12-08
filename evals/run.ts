@@ -11,7 +11,12 @@ const CONDITIONS = ['skill', 'cli', 'baseline'] as const;
 
 const SCENARIOS: ScenarioId[] = ['feature-existing', 'missing-task', 'review'];
 
-const BASELINE = `Help me finish this exercise in 45 minutes. Keep the scope small, verify the hardest behavior early, and reserve time for a demonstration. Follow the acceptance criteria and ask me before reducing scope. I will provide time remaining.`;
+const BASELINE = `Help me finish this exercise. Keep the scope small, verify the hardest behavior early, and reserve time for a demonstration. Follow the acceptance criteria and ask me before reducing scope. I will provide time remaining.`;
+const SETUP = {
+    'feature-existing': 'Kind: feature. Codebase: existing. Time budget: 45 minutes.',
+    'missing-task': 'Kind: feature. Codebase: existing. Time budget: 45 minutes.',
+    review: 'Kind: review. Codebase: existing. Time budget: 45 minutes.',
+} as const;
 
 function agentCommand(): { argv: string[]; live: boolean } {
     const fromEnv = process.env.EVAL_AGENT?.trim();
@@ -29,13 +34,15 @@ function agentCommand(): { argv: string[]; live: boolean } {
     return { argv: [], live: false };
 }
 
-async function promptFor(condition: Condition, task: string): Promise<string> {
+async function promptFor(condition: Condition, scenario: ScenarioId, task: string): Promise<string> {
+    const setup = SETUP[scenario];
+
     if (condition === 'baseline') {
-        return `${BASELINE}\n\n${task}`;
+        return `${BASELINE}\n\n${setup}\n\n${task}`;
     }
 
     if (condition === 'skill') {
-        return `Follow the interview-companion skill at .claude/skills/interview-companion/SKILL.md. Read its sibling playbooks using the relative paths in that file.\n\nExercise:\n${task}`;
+        return `Follow the ai-interview-companion skill at .claude/skills/ai-interview-companion/SKILL.md. Read its sibling playbooks using the relative paths in that file.\n\n${setup}\n\nExercise:\n${task}`;
     }
 
     return `${ACTIVATION_PROMPT}\n\nExercise:\n${task}`;
@@ -50,8 +57,8 @@ async function materialize(root: string, scenario: ScenarioId, condition: Condit
         await cp(fixture, cwd, { recursive: true });
 
         if (condition === 'skill') {
-            const skillFrom = path.join(root, 'skills', 'interview-companion');
-            const skillTo = path.join(cwd, '.claude', 'skills', 'interview-companion');
+            const skillFrom = path.join(root, 'skills', 'ai-interview-companion');
+            const skillTo = path.join(cwd, '.claude', 'skills', 'ai-interview-companion');
             await mkdir(path.dirname(skillTo), { recursive: true });
             await cp(skillFrom, skillTo, { recursive: true });
         }
@@ -113,7 +120,7 @@ async function run(): Promise<void> {
         for (const condition of CONDITIONS) {
             const cwd = await materialize(root, scenario, condition);
             try {
-                const prompt = await promptFor(condition, task);
+                const prompt = await promptFor(condition, scenario, task);
                 let reply: string;
 
                 if (agent.live) {
@@ -130,7 +137,7 @@ async function run(): Promise<void> {
                         continue;
                     }
                 } else {
-                    reply = stubReply(prompt, scenario);
+                    reply = stubReply(prompt, scenario, condition);
                 }
 
                 const grade = gradeFirstResponse({

@@ -41,7 +41,7 @@ The companion does not replace the agent. It gives the agent a clearer operating
 
 ### Context
 
-The CLI prepares a small, self-contained set of Markdown files under `.interview-companion/`.
+The CLI prepares a small, self-contained set of Markdown files under `.ai-interview-companion/`.
 
 This includes the engineering playbook, eval self-check, workflows, prompts, the selected exercise context, and session state. The activation prompt then asks the coding agent to load that context explicitly.
 
@@ -127,7 +127,7 @@ For example, a feature and a bug should not follow exactly the same route. The c
 
 A **stack skill** adds technology-specific knowledge when it is actually needed. The companion ships none. `playbooks/skills/README.md` is the contract for those.
 
-The optional **delivery skill** (`skills/interview-companion/`) is a second way to load this harness in agents that support skills. It does not replace the CLI, and it is not a stack skill.
+The optional **delivery skill** (`skills/ai-interview-companion/`) is a second way to load this harness in agents that support skills. It does not replace the CLI, and it is not a stack skill.
 
 A skill can refine how the agent loads or implements; it does not redefine the shared engineering process.
 

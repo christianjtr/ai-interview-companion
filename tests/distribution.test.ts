@@ -84,6 +84,7 @@ describe('shipped CLI (run build before these tests)', () => {
 
         expect(stdout).toContain('--reset-session');
         expect(stdout).toContain('--kind');
+        expect(stdout).toContain('ai-interview-companion');
         expect(stdout).not.toContain('--yes');
         expect(stdout).toContain('WHAT IT SETS UP');
         expect(stdout).not.toContain('WHAT IT ENVIRONMENT SETS UP');
@@ -93,7 +94,7 @@ describe('shipped CLI (run build before these tests)', () => {
 
     it('resumes an existing session and prints activation instructions without a wizard', async () => {
         const { cwd, run } = await fixture();
-        const sessionDir = path.join(cwd, '.interview-companion');
+        const sessionDir = path.join(cwd, '.ai-interview-companion');
 
         await mkdir(sessionDir);
 
@@ -107,9 +108,9 @@ describe('shipped CLI (run build before these tests)', () => {
         expect(stdout).toContain('SESSION REFRESHED');
         expect(stdout).toContain('COPY THIS PROMPT INTO YOUR AI AGENT');
         expect(stdout).not.toContain('COPIED — ALSO PASTE');
-        expect(stdout).toContain('.interview-companion/PLAYBOOK.md');
-        expect(stdout).toContain('.interview-companion/EVAL.md');
-        expect(stdout).not.toContain('    Read .interview-companion/AGENTS.md');
+        expect(stdout).toContain('.ai-interview-companion/PLAYBOOK.md');
+        expect(stdout).toContain('.ai-interview-companion/EVAL.md');
+        expect(stdout).not.toContain('    Read .ai-interview-companion/AGENTS.md');
         expect(stdout).toMatch(/SUCCESS: Ready for activation|Clipboard unavailable/);
         expect(await readFile(path.join(sessionDir, 'SESSION.md'), 'utf8')).toBe(notes);
         expect(await readFile(path.join(cwd, 'AGENTS.md'), 'utf8')).toBe('# Company instructions');
@@ -119,7 +120,7 @@ describe('shipped CLI (run build before these tests)', () => {
 
     it('refuses setup flags over an existing session without --reset-session', async () => {
         const { cwd, run } = await fixture();
-        const sessionDir = path.join(cwd, '.interview-companion');
+        const sessionDir = path.join(cwd, '.ai-interview-companion');
 
         await mkdir(sessionDir);
         await writeFile(path.join(sessionDir, 'SESSION.md'), '# Session\nkind: review\n');
@@ -140,6 +141,17 @@ describe('shipped CLI (run build before these tests)', () => {
         expect(await readdir(cwd)).toEqual([]);
     });
 
+    it('rejects partial setup flags instead of ignoring them', async () => {
+        const { cwd, run } = await fixture();
+
+        await expect(run('--kind', 'bug')).rejects.toMatchObject({
+            code: 1,
+            stderr: expect.stringContaining('Pass all three setup flags'),
+        });
+
+        expect(await readdir(cwd)).toEqual([]);
+    });
+
     it('exits with an error when setup needs a wizard and stdin is not a terminal', async () => {
         const { cwd, run } = await fixture();
 
@@ -156,15 +168,18 @@ describe('shipped CLI (run build before these tests)', () => {
 
         const { stdout } = await run('--kind', 'bug', '--codebase', 'greenfield', '--timebox', '90m');
 
-        const session = await readFile(path.join(cwd, '.interview-companion', 'SESSION.md'), 'utf8');
+        const session = await readFile(path.join(cwd, '.ai-interview-companion', 'SESSION.md'), 'utf8');
 
         expect(session).toContain('kind: bug');
         expect(session).toContain('codebase: greenfield');
         expect(session).toContain('timebox: 90m');
         expect(session).toContain('Ask for the exercise and acceptance criteria');
         expect(stdout).toMatch(/SUCCESS: Ready for activation|Clipboard unavailable/);
-        expect(await readFile(path.join(cwd, '.interview-companion', 'EVAL.md'), 'utf8')).toContain('Interview companion eval');
-        expect(await readFile(path.join(cwd, '.interview-companion', 'workflows', 'greenfield.md'), 'utf8')).toContain('Greenfield Workflow');
+        expect(await readFile(path.join(cwd, '.ai-interview-companion', 'EVAL.md'), 'utf8')).toContain('Interview companion eval');
+        await expect(readFile(path.join(cwd, '.ai-interview-companion', 'workflows', 'greenfield.md')))
+            .rejects.toMatchObject({ code: 'ENOENT' });
+        await expect(readFile(path.join(cwd, '.ai-interview-companion', 'prompts', 'review.md')))
+            .rejects.toMatchObject({ code: 'ENOENT' });
     });
 
     it('completes fresh setup with the chosen kind, normalized time and optional context', async () => {
@@ -177,7 +192,7 @@ describe('shipped CLI (run build before these tests)', () => {
             ['Exercise context?', 'Fix duplicate orders\r'],
         ]);
 
-        const session = await readFile(path.join(cwd, '.interview-companion', 'SESSION.md'), 'utf8');
+        const session = await readFile(path.join(cwd, '.ai-interview-companion', 'SESSION.md'), 'utf8');
 
         expect(session).toContain('kind: bug');
         expect(session).toContain('codebase: greenfield');
@@ -198,7 +213,7 @@ describe('shipped CLI (run build before these tests)', () => {
             ['Exercise context?', '\r'],
         ]);
 
-        const session = await readFile(path.join(cwd, '.interview-companion', 'SESSION.md'), 'utf8');
+        const session = await readFile(path.join(cwd, '.ai-interview-companion', 'SESSION.md'), 'utf8');
 
         expect(output).toContain('What kind of repository are you starting from?');
         expect(output).toContain('Inferred from environment:');
@@ -212,7 +227,7 @@ describe('shipped CLI (run build before these tests)', () => {
 
     it('keeps existing notes and files intact when reset is cancelled at the last prompt', async () => {
         const { cwd, binary } = await fixture();
-        const sessionDir = path.join(cwd, '.interview-companion');
+        const sessionDir = path.join(cwd, '.ai-interview-companion');
 
         await mkdir(sessionDir);
 
@@ -230,7 +245,7 @@ describe('shipped CLI (run build before these tests)', () => {
         expect(output).toContain('Setup canceled. Nothing was written to disk.');
         expect(await readFile(path.join(sessionDir, 'SESSION.md'), 'utf8')).toBe(notes);
         expect(await readdir(sessionDir)).toEqual(['SESSION.md']);
-        expect(await readdir(cwd)).toEqual(['.interview-companion']);
+        expect(await readdir(cwd)).toEqual(['.ai-interview-companion']);
     });
 
     it('accepts the displayed duration default and an omitted optional brief', async () => {
@@ -243,7 +258,7 @@ describe('shipped CLI (run build before these tests)', () => {
             ['Exercise context?', '\r'],
         ]);
 
-        const session = await readFile(path.join(cwd, '.interview-companion', 'SESSION.md'), 'utf8');
+        const session = await readFile(path.join(cwd, '.ai-interview-companion', 'SESSION.md'), 'utf8');
 
         expect(session).toContain('timebox: 45m');
         expect(session).toContain('Ask for the exercise and acceptance criteria');

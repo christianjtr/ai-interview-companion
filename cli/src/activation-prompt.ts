@@ -1,4 +1,4 @@
-export const ACTIVATION_PROMPT = `Read .interview-companion/AGENTS.md, .interview-companion/PLAYBOOK.md, .interview-companion/EVAL.md, and .interview-companion/SESSION.md. Respect this repository's instructions.
+export const ACTIVATION_PROMPT = `Read .ai-interview-companion/AGENTS.md, .ai-interview-companion/PLAYBOOK.md, .ai-interview-companion/EVAL.md, and .ai-interview-companion/SESSION.md. Respect this repository's instructions.
 Confirm the saved exercise kind, codebase, time budget, and the playbook path you loaded.
 Treat any saved exercise brief as optional candidate context, not as the interviewer's requirements. When the actual exercise is provided, prioritize the interviewer's task, acceptance criteria, and expectations. Do not invent missing requirements.
 Use the selected exercise route. Once the actual exercise is clear, suggest the smallest useful outcome, first proof, and time to reserve for handoff.

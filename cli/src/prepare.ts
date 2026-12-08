@@ -7,6 +7,7 @@ import { companionRoot } from './companion-root';
 import type { Codebase, Kind } from './exercise';
 
 const execFileAsync = promisify(execFile);
+const COMPANION_DIRECTORY = '.ai-interview-companion';
 
 export type SessionInput = {
     kind: Kind;
@@ -30,20 +31,12 @@ const STAMPS = [
     { from: 'engineering/SAFETY.md', to: 'SAFETY.md' },
     { from: 'engineering/LOOPS.md', to: 'LOOPS.md' },
     { from: 'skills/README.md', to: 'skills/README.md' },
-    { from: 'workflows/greenfield.md', to: 'workflows/greenfield.md' },
-    { from: 'workflows/existing-codebase.md', to: 'workflows/existing-codebase.md' },
-    { from: 'prompts/explore.md', to: 'prompts/explore.md' },
-    { from: 'prompts/plan.md', to: 'prompts/plan.md' },
-    { from: 'prompts/implement.md', to: 'prompts/implement.md' },
-    { from: 'prompts/test.md', to: 'prompts/test.md' },
-    { from: 'prompts/debug.md', to: 'prompts/debug.md' },
-    { from: 'prompts/review.md', to: 'prompts/review.md' },
 ] as const;
 
 const POINTER = `
-#### Interview companion
+#### AI interview companion
 
-- Read \`.interview-companion/AGENTS.md\`, \`.interview-companion/PLAYBOOK.md\`, \`.interview-companion/EVAL.md\`, and \`.interview-companion/SESSION.md\` for the selected exercise and session state.
+- Read \`.ai-interview-companion/AGENTS.md\`, \`.ai-interview-companion/PLAYBOOK.md\`, \`.ai-interview-companion/EVAL.md\`, and \`.ai-interview-companion/SESSION.md\` for the selected exercise and session state.
 - Follow the playbook's route for that kind; do not assume a feature.
 - Confirm the loaded path, kind, and time budget with the candidate before starting.
 - This file is only a pointer because the exercise had no \`AGENTS.md\`.
@@ -72,18 +65,13 @@ function rewriteInstalledLinks(content: string, dest: string): string {
     return next;
 }
 
-function alreadyIgnoresCompanion(line: string): boolean {
-    const trimmed = line.trim();
-
-    return trimmed === '.interview-companion/'
-        || trimmed === '.interview-companion'
-        || trimmed === '/.interview-companion/'
-        || trimmed === '/.interview-companion';
+function normalizeIgnoreEntry(line: string): string {
+    return line.trim().replace(/^\/|\/$/g, '');
 }
 
 export async function readSession(cwd: string): Promise<string | undefined> {
     try {
-        return await readFile(path.join(cwd, '.interview-companion', 'SESSION.md'), 'utf8');
+        return await readFile(path.join(cwd, COMPANION_DIRECTORY, 'SESSION.md'), 'utf8');
     } catch (error) {
         if (hasCode(error, 'ENOENT')) return undefined;
         throw error;
@@ -101,7 +89,7 @@ async function writePointerIfAbsent(cwd: string): Promise<boolean> {
     }
 }
 
-async function appendIgnoreLine(file: string): Promise<void> {
+async function appendIgnoreLine(file: string, line: string): Promise<void> {
     let current: string;
 
     try {
@@ -115,29 +103,48 @@ async function appendIgnoreLine(file: string): Promise<void> {
         }
     }
 
-    if (current.split('\n').some(alreadyIgnoresCompanion)) return;
+    if (current.split('\n').some((existing) => normalizeIgnoreEntry(existing) === normalizeIgnoreEntry(line))) return;
 
     const prefix = current.endsWith('\n') || current.length === 0 ? '' : '\n';
 
-    await appendFile(file, `${prefix}.interview-companion/\n`, 'utf8');
+    await appendFile(file, `${prefix}${line}\n`, 'utf8');
 }
 
-async function ignoreCompanion(cwd: string): Promise<void> {
-    let git: Awaited<ReturnType<typeof stat>> | undefined;
+async function hasGitDirectory(cwd: string): Promise<boolean> {
+    let directory = path.resolve(cwd);
 
-    try {
-        git = await stat(path.join(cwd, '.git'));
-    } catch (error) {
-        if (!hasCode(error, 'ENOENT')) throw error;
+    while (true) {
+        try {
+            await stat(path.join(directory, '.git'));
+            return true;
+        } catch (error) {
+            if (!hasCode(error, 'ENOENT')) throw error;
+        }
+
+        const parent = path.dirname(directory);
+        if (parent === directory) return false;
+        directory = parent;
     }
+}
 
-    if (git) {
+async function ignoreCompanion(cwd: string, wrotePointer: boolean): Promise<void> {
+    const entries = [`${COMPANION_DIRECTORY}/`];
+
+    if (await hasGitDirectory(cwd)) {
         const { stdout } = await execFileAsync(
             'git',
             ['rev-parse', '--git-path', 'info/exclude'],
             { cwd, encoding: 'utf8' },
         );
-        await appendIgnoreLine(path.resolve(cwd, stdout.trim()));
+        if (wrotePointer) {
+            const { stdout: prefix } = await execFileAsync('git', ['rev-parse', '--show-prefix'], {
+                cwd,
+                encoding: 'utf8',
+            });
+            entries.push(`/${prefix.trim()}AGENTS.md`);
+        }
+        const exclude = path.resolve(cwd, stdout.trim());
+        for (const entry of entries) await appendIgnoreLine(exclude, entry);
         return;
     }
 
@@ -148,7 +155,9 @@ async function ignoreCompanion(cwd: string): Promise<void> {
         throw error;
     }
 
-    await appendIgnoreLine(path.join(cwd, '.gitignore'));
+    if (wrotePointer) entries.push('/AGENTS.md');
+    const gitignore = path.join(cwd, '.gitignore');
+    for (const entry of entries) await appendIgnoreLine(gitignore, entry);
 }
 
 async function replaceSession(file: string, content: string): Promise<void> {
@@ -172,7 +181,7 @@ export async function prepare(cwd: string, session?: SessionInput, options: { re
     }
 
     const root = companionRoot();
-    const destination = path.join(cwd, '.interview-companion');
+    const destination = path.join(cwd, COMPANION_DIRECTORY);
 
     const stamps = await Promise.all(STAMPS.map(async (stamp) => ({
         to: stamp.to,
@@ -206,8 +215,8 @@ export async function prepare(cwd: string, session?: SessionInput, options: { re
         }
     }
 
-    await ignoreCompanion(cwd);
     const wrotePointer = await writePointerIfAbsent(cwd);
+    await ignoreCompanion(cwd, wrotePointer);
 
     return { wrotePointer, preservedSession };
 }

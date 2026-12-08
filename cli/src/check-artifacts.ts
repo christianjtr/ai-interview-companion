@@ -2,7 +2,7 @@ import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
 const output = execSync(
-    'git status --porcelain -- skills/interview-companion/playbooks',
+    'git status --porcelain -- skills/ai-interview-companion/playbooks',
     { encoding: 'utf8' },
 );
 

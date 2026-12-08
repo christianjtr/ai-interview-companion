@@ -12,6 +12,7 @@ yarn-error.log*
 
 # Local Execution Sandbox (evita subir pruebas locales del CLI)
 .interview-companion/
+.ai-interview-companion/
 .agents/
 skills-lock.json
 

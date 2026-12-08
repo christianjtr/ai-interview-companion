@@ -4,7 +4,7 @@ import { setupOutro } from '../cli/src/wizard';
 
 describe('clipboard', () => {
     it('returns false when no copy command exists', () => {
-        expect(copyToClipboard('prompt', [['interview-companion-no-such-clipboard']])).toBe(false);
+        expect(copyToClipboard('prompt', [['ai-interview-companion-no-such-clipboard']])).toBe(false);
     });
 
     it('tells the candidate to paste when copy failed', () => {
