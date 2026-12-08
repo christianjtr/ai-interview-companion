@@ -216,7 +216,19 @@ export async function prepare(cwd: string, session?: SessionInput, options: { re
     }
 
     const wrotePointer = await writePointerIfAbsent(cwd);
-    await ignoreCompanion(cwd, wrotePointer);
+    try {
+        await ignoreCompanion(cwd, wrotePointer);
+    } catch (error) {
+        if (wrotePointer) {
+            try {
+                const pointer = path.join(cwd, 'AGENTS.md');
+                if (await readFile(pointer, 'utf8') === POINTER) await rm(pointer);
+            } catch {
+                // Keep the ignore-write failure as the main setup error.
+            }
+        }
+        throw error;
+    }
 
     return { wrotePointer, preservedSession };
 }
