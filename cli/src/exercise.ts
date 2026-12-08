@@ -8,6 +8,7 @@ const IGNORED_ENTRIES = new Set([
     '.git',
     '.ds_store',
     'node_modules',
+    '.ai-interview-companion',
     '.interview-companion',
     '.cursor',
     '.claude',

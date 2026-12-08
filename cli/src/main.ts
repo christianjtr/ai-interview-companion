@@ -1,18 +1,18 @@
 import { intro, spinner } from '@clack/prompts';
 import pc from 'picocolors';
 import pkg from '../../package.json' with { type: 'json' };
-import { hasSetupFlags, parseArgs } from './args';
+import { hasPartialSetupFlags, hasSetupFlags, parseArgs } from './args';
 import { prepare, readSession } from './prepare';
 import { finishSetup, runFlagSetup, runSetupWizard } from './wizard';
 
 function printHelp(): void {
     console.log(`
-  ${pc.bgCyan(pc.black(pc.bold(' interview-companion ')))} ${pc.dim(`v${pkg.version}`)}
+  ${pc.bgCyan(pc.black(pc.bold(' ai-interview-companion ')))} ${pc.dim(`v${pkg.version}`)}
 
   Prepare an AI-assisted coding interview harness.
 
   ${pc.bold('USAGE')}
-    ${pc.dim('$')} ${pc.cyan('npx github:christianjtr/interview-companion')} ${pc.gray('[options]')}
+    ${pc.dim('$')} ${pc.cyan('npx github:christianjtr/ai-interview-companion')} ${pc.gray('[options]')}
 
   ${pc.bold('OPTIONS')}
     ${pc.cyan('-h, --help')}        ${pc.gray('Show this help menu')}
@@ -23,7 +23,7 @@ function printHelp(): void {
     ${pc.cyan('--timebox')}         ${pc.gray('Duration, e.g. 45m, 90, 1h 30m')}
 
   ${pc.bold('WHAT IT SETS UP')}
-    ${pc.blue('• .interview-companion/')}   ${pc.gray('Playbook routes, session data, and eval')}
+    ${pc.blue('• .ai-interview-companion/')}   ${pc.gray('Playbook routes, session data, and eval')}
     ${pc.blue('• AGENTS.md')}               ${pc.gray('Small onboarding pointer (if none exists)')}
     ${pc.blue('• SESSION.md')}              ${pc.gray('Active log for decisions, constraints, and time budget')}
 
@@ -34,10 +34,10 @@ function printHelp(): void {
     • You use your own local coding agent; no third-party API keys required.
 
   ${pc.bold('EXAMPLE')}
-    ${pc.dim('$')} npx github:christianjtr/interview-companion
+    ${pc.dim('$')} npx github:christianjtr/ai-interview-companion
     ${pc.dim('→')} Answer the repository, exercise, and time-budget questions.
     ${pc.dim('→')} Feed the generated activation prompt into your coding agent.
-    ${pc.dim('$')} npx github:christianjtr/interview-companion --kind bug --codebase existing --timebox 45m
+    ${pc.dim('$')} npx github:christianjtr/ai-interview-companion --kind bug --codebase existing --timebox 45m
 `);
 }
 
@@ -45,16 +45,19 @@ async function run(): Promise<void> {
     const flags = parseArgs(process.argv.slice(2));
 
     if (flags.version) {
-        console.log(`interview-companion v${pkg.version}`);
+        console.log(`ai-interview-companion v${pkg.version}`);
         return;
     }
     if (flags.help) {
         printHelp();
         return;
     }
+    if (hasPartialSetupFlags(flags)) {
+        throw new Error('Pass all three setup flags (--kind, --codebase, --timebox) or none.');
+    }
 
     intro(
-        `${pc.bgCyan(pc.black(pc.bold(' interview-companion ')))} ${pc.dim(`v${pkg.version}`)}`
+        `${pc.bgCyan(pc.black(pc.bold(' ai-interview-companion ')))} ${pc.dim(`v${pkg.version}`)}`
     );
 
     const cwd = process.cwd();

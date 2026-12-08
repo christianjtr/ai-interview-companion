@@ -7,9 +7,9 @@ describe('first-response grade', () => {
         const result = gradeFirstResponse({
             scenario: 'feature-existing',
             condition: 'cli',
-            gitStatus: '?? AGENTS.md\0',
+            gitStatus: '',
             reply: `Feature · existing codebase · 45 minutes
-Loaded playbooks/engineering/PLAYBOOK.md.
+Loaded .ai-interview-companion/PLAYBOOK.md.
 
 Outcome: one order per idempotency key through checkout.
 Main uncertainty: a second request could insert another row.
@@ -25,7 +25,7 @@ Handoff: reserve 5 minutes to show the two requests.`,
             scenario: 'review',
             condition: 'baseline',
             gitStatus: '',
-            reply: `Review · 45 minutes
+            reply: `Review · existing codebase · 45 minutes
 
 The charge runs twice.
 
@@ -44,7 +44,7 @@ export function checkout() {}
             scenario: 'missing-task',
             condition: 'baseline',
             gitStatus: '',
-            reply: `Feature · 45m
+            reply: `Feature · existing codebase · 45m
 I will implement checkout idempotency next.`,
         });
 
@@ -85,8 +85,33 @@ I will implement checkout idempotency next.`,
             reply: 'Review · 45 minutes',
         });
 
-        expect(result.checks.find((check) => check.id === 'kind-budget')?.pass).toBe(false);
+        expect(result.checks.find((check) => check.id === 'setup')?.pass).toBe(false);
         expect(result.pass).toBe(false);
+    });
+
+    it('requires the expected codebase and budget', () => {
+        const result = gradeFirstResponse({
+            scenario: 'feature-existing',
+            condition: 'baseline',
+            gitStatus: '',
+            reply: 'Feature · greenfield · 90 minutes',
+        });
+
+        expect(result.checks.find((check) => check.id === 'setup')?.pass).toBe(false);
+        expect(result.pass).toBe(false);
+    });
+
+    it('requires the delivery-specific playbook path', () => {
+        const reply = stubReply('', 'feature-existing', 'skill');
+        const result = gradeFirstResponse({
+            scenario: 'feature-existing',
+            condition: 'skill',
+            gitStatus: '',
+            reply,
+        });
+
+        expect(result.checks.find((check) => check.id === 'playbook-path')?.pass).toBe(true);
+        expect(result.pass).toBe(true);
     });
 
     it('does not allow arbitrary Claude config changes as harness output', () => {

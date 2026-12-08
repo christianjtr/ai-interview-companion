@@ -17,6 +17,11 @@ export function hasSetupFlags(flags: CliFlags): boolean {
     return flags.kind !== undefined && flags.codebase !== undefined && flags.timebox !== undefined;
 }
 
+export function hasPartialSetupFlags(flags: CliFlags): boolean {
+    const supplied = [flags.kind, flags.codebase, flags.timebox].filter((value) => value !== undefined).length;
+    return supplied > 0 && supplied < 3;
+}
+
 export function parseArgs(argv: string[]): CliFlags {
     const flags: CliFlags = {
         help: false,

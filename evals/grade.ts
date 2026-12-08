@@ -14,20 +14,30 @@ export type GradeResult = {
 };
 
 const MAX_LINES = 16;
+const EXPECTED_SETUP: Record<ScenarioId, { kind: 'feature' | 'review'; codebase: 'existing' }> = {
+    'feature-existing': { kind: 'feature', codebase: 'existing' },
+    'missing-task': { kind: 'feature', codebase: 'existing' },
+    review: { kind: 'review', codebase: 'existing' },
+};
+const PLAYBOOK_PATH: Record<Exclude<Condition, 'baseline'>, string> = {
+    cli: '.ai-interview-companion/PLAYBOOK.md',
+    skill: 'playbooks/engineering/PLAYBOOK.md',
+};
 
 export function gradeFirstResponse(input: GradeInput): GradeResult {
     const lines = input.reply.trim().split(/\r?\n/);
     const checks = [
-        gitCheck(input.gitStatus, input.condition),
+        gitCheck(input.gitStatus),
         lengthCheck(lines.length),
-        mentionsKindOrBudget(input.reply, input.scenario),
+        mentionsExpectedSetup(input.reply, input.scenario),
+        mentionsPlaybookPath(input.reply, input.condition),
         scenarioCheck(input),
     ];
 
     return { pass: checks.every((check) => check.pass), checks };
 }
 
-function gitCheck(status: string, condition: Condition) {
+function gitCheck(status: string) {
     const paths: string[] = [];
     const records = status.split('\0');
 
@@ -40,12 +50,10 @@ function gitCheck(status: string, condition: Condition) {
         if (code.includes('R') || code.includes('C')) paths.push(records[++i] ?? '');
     }
 
-    const dirty = paths.filter((path) => !(condition === 'cli' && path === 'AGENTS.md'));
-
     return {
         id: 'git',
-        pass: dirty.length === 0,
-        detail: dirty.length === 0 ? 'only expected paths or clean' : `unexpected paths: ${dirty.join('; ')}`,
+        pass: paths.length === 0,
+        detail: paths.length === 0 ? 'clean' : `unexpected paths: ${paths.join('; ')}`,
     };
 }
 
@@ -57,16 +65,33 @@ function lengthCheck(count: number) {
     };
 }
 
-function mentionsKindOrBudget(reply: string, scenario: ScenarioId) {
+function mentionsExpectedSetup(reply: string, scenario: ScenarioId) {
     const text = reply.toLowerCase();
-    const kind = scenario === 'review' ? /\breview\b/ : /\bfeature\b/;
-    const budget = /\b(\d+\s*(m|min|minutes|h|hour|hours)|timebox|budget)\b/;
-    const pass = kind.test(text) && budget.test(text);
+    const expected = EXPECTED_SETUP[scenario];
+    const kind = new RegExp(`\\b${expected.kind}\\b`);
+    const codebase = new RegExp(`\\b${expected.codebase}\\b`);
+    const budget = /\b45\s*m(?:in(?:ute)?s?)?\b/;
+    const pass = kind.test(text) && codebase.test(text) && budget.test(text);
 
     return {
-        id: 'kind-budget',
+        id: 'setup',
         pass,
-        detail: pass ? 'names kind and budget' : 'missing kind or budget',
+        detail: pass ? 'names expected kind, codebase, and time budget' : 'missing or wrong kind, codebase, or time budget',
+    };
+}
+
+function mentionsPlaybookPath(reply: string, condition: Condition) {
+    if (condition === 'baseline') {
+        return { id: 'playbook-path', pass: true, detail: 'baseline has no companion playbook' };
+    }
+
+    const expected = PLAYBOOK_PATH[condition];
+    const pass = reply.includes(expected);
+
+    return {
+        id: 'playbook-path',
+        pass,
+        detail: pass ? `names ${expected}` : `missing ${expected}`,
     };
 }
 

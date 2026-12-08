@@ -13,13 +13,13 @@ For the thinking behind this approach, see [Approach](playbooks/APPROACH.md).
 With Node.js 20+ and npm, install the published package **after its first release**:
 
 ```bash
-npx interview-companion
+npx ai-interview-companion
 ```
 
 Until then, install directly from GitHub (requires Git):
 
 ```bash
-npx github:christianjtr/interview-companion
+npx github:christianjtr/ai-interview-companion
 ```
 
 That source install builds the CLI and installs build dependencies during installation. The published package includes the CI-built CLI and does not build on the candidate's machine.
@@ -35,15 +35,15 @@ Exercise context? Optional — notes to the agent; give it the actual task here 
 
 These are independent choices: **repository** describes what you are starting from; **exercise** describes what you are asked to do. Any combination is possible.
 
-**Paste the activation prompt into your coding agent.** The CLI tries to copy it; if that fails, copy from the terminal. Files on disk are not the same as the agent loading them. Check that the reply names kind, budget, and `.interview-companion/PLAYBOOK.md`. `EVAL.md` is a self-check the agent is asked to run; nothing enforces it.
+**Paste the activation prompt into your coding agent.** The CLI tries to copy it; if that fails, copy from the terminal. Files on disk are not the same as the agent loading them. Check that the reply names kind, budget, and `.ai-interview-companion/PLAYBOOK.md`. `EVAL.md` is a self-check the agent is asked to run; nothing enforces it.
 
-If your agent can load skills, install [`skills/interview-companion/`](skills/interview-companion/SKILL.md) so `SKILL.md` and its sibling `playbooks/` stay together. That is a delivery adapter, not a stack skill, and it does not replace the CLI. Non-interactive setup: `--kind` `--codebase` `--timebox`.
+If your agent can load skills, install [`skills/ai-interview-companion/`](skills/ai-interview-companion/SKILL.md) so `SKILL.md` and its sibling `playbooks/` stay together. That is a delivery adapter, not a stack skill, and it does not replace the CLI. Non-interactive setup: `--kind` `--codebase` `--timebox`.
 
 For a feature exercise, a useful first response might look like:
 
 ```text
 Feature · existing codebase · 45 minutes
-Loaded .interview-companion/PLAYBOOK.md.
+Loaded .ai-interview-companion/PLAYBOOK.md.
 
 Outcome: one working checkout flow using the existing API.
 Main uncertainty: retrying a request could create a duplicate order.
@@ -77,18 +77,20 @@ The interviewer's requirements come first. Complete the full task when feasible;
 ## Lightweight setup, persistent session notes
 
 - Uses your existing agent and model; no additional AI service or account.
-- Installs self-contained Markdown guidance under `.interview-companion/`.
+- Installs self-contained Markdown guidance under `.ai-interview-companion/`.
 - Preserves the exercise's `AGENTS.md`; creates a small pointer only if it is missing.
 - Keeps the task, settings, time updates, constraints, reversals, and deferred work in `SESSION.md`.
 - Rerunning setup preserves those notes and refreshes guidance. To deliberately start over:
 
 ```bash
-npx github:christianjtr/interview-companion --reset-session
+npx github:christianjtr/ai-interview-companion --reset-session
 ```
 
 The wizard replaces session notes only after you finish the new-session questions. Cancel to keep them.
 
-In a git checkout, the CLI adds `.interview-companion/` to `.git/info/exclude` so it does not show up in `git status`. If there is no `.git` but there is a `.gitignore`, it appends there instead. Inspect Git changes before handing in the exercise. See [setup, no-write mode, and cleanup](playbooks/DEPLOY.md).
+In a git checkout, the CLI adds `.ai-interview-companion/` and its generated root `AGENTS.md` pointer to `.git/info/exclude` so they do not show up in `git status`. If there is no Git repository but a `.gitignore` exists, it appends there instead. Inspect Git changes before handing in the exercise. See [setup, no-write mode, and cleanup](playbooks/DEPLOY.md).
+
+Sessions created by versions before the rename remain in `.interview-companion/` and are not imported. Copy any notes you still need into the new session.
 
 ## Learn more
 

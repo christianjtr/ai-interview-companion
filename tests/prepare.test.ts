@@ -15,7 +15,7 @@ const input: SessionInput = {
 };
 
 async function exercise(): Promise<string> {
-    const cwd = await mkdtemp(path.join(tmpdir(), 'interview-companion-'));
+    const cwd = await mkdtemp(path.join(tmpdir(), 'ai-interview-companion-'));
     directories.push(cwd);
     return cwd;
 }
@@ -30,8 +30,9 @@ describe('preparing the companion', () => {
 
         expect(await prepare(cwd, input)).toEqual({ wrotePointer: true, preservedSession: false });
 
-        const base = path.join(cwd, '.interview-companion');
+        const base = path.join(cwd, '.ai-interview-companion');
         const files = await readdir(base, { recursive: true });
+        expect(files.filter((name) => name.endsWith('.md'))).toHaveLength(7);
 
         for (const file of files.filter((name) => name.endsWith('.md'))) {
             const content = await readFile(path.join(base, file), 'utf8');
@@ -51,8 +52,8 @@ describe('preparing the companion', () => {
         const session = await readSession(cwd);
 
         await expect(access(path.join(base, 'EVAL.md'))).resolves.toBeUndefined();
-        await expect(access(path.join(base, 'workflows', 'existing-codebase.md'))).resolves.toBeUndefined();
-        await expect(access(path.join(base, 'prompts', 'review.md'))).resolves.toBeUndefined();
+        await expect(access(path.join(base, 'workflows', 'existing-codebase.md'))).rejects.toMatchObject({ code: 'ENOENT' });
+        await expect(access(path.join(base, 'prompts', 'review.md'))).rejects.toMatchObject({ code: 'ENOENT' });
         expect(session).toContain('kind: bug');
         expect(session).toContain('timebox: 30m');
         expect(session).toContain('first evidence: the cheapest reliable reproduction');
@@ -60,7 +61,7 @@ describe('preparing the companion', () => {
         expect(session).not.toContain('{{brief}}');
         expect(session).not.toContain('{{setup}}');
         expect(session).toContain('Not started by setup');
-        expect(await readFile(path.join(cwd, 'AGENTS.md'), 'utf8')).toContain('.interview-companion/SESSION.md');
+        expect(await readFile(path.join(cwd, 'AGENTS.md'), 'utf8')).toContain('.ai-interview-companion/SESSION.md');
 
         await expect(access(path.join(cwd, '.gitignore'))).rejects.toMatchObject({ code: 'ENOENT' });
     });
@@ -75,7 +76,7 @@ describe('preparing the companion', () => {
 
         const notes = '# Session\n\n## Ask\nkind: bug\ntimebox: 30m\n\n## Constraints\n- No network\n\n## Reversals\n- Keep the old API\n\n## Deferred\n- UI polish\n';
 
-        await writeFile(path.join(cwd, '.interview-companion', 'SESSION.md'), notes);
+        await writeFile(path.join(cwd, '.ai-interview-companion', 'SESSION.md'), notes);
 
         expect(await prepare(cwd)).toEqual({ wrotePointer: false, preservedSession: true });
 
@@ -83,16 +84,31 @@ describe('preparing the companion', () => {
 
         expect(await readSession(cwd)).toBe(notes);
         expect(await readFile(path.join(cwd, 'AGENTS.md'), 'utf8')).toBe(company);
-        expect(await readFile(path.join(cwd, '.gitignore'), 'utf8')).toBe('node_modules/\n.interview-companion/\n');
+        expect(await readFile(path.join(cwd, '.gitignore'), 'utf8')).toBe('node_modules/\n.ai-interview-companion/\n');
     });
 
     it('does not append a second gitignore entry when a slash variant already exists', async () => {
         const cwd = await exercise();
 
-        await writeFile(path.join(cwd, '.gitignore'), '/.interview-companion\n');
+        await writeFile(path.join(cwd, '.gitignore'), '/.ai-interview-companion\n');
         await prepare(cwd, input);
 
-        expect(await readFile(path.join(cwd, '.gitignore'), 'utf8')).toBe('/.interview-companion\n');
+        expect(await readFile(path.join(cwd, '.gitignore'), 'utf8')).toBe('/.ai-interview-companion\n/AGENTS.md\n');
+    });
+
+    it('leaves legacy sessions untouched without loading them', async () => {
+        const cwd = await exercise();
+        const legacySession = path.join(cwd, '.interview-companion', 'SESSION.md');
+        const notes = '# Legacy session\nKeep these notes.\n';
+
+        await mkdir(path.dirname(legacySession), { recursive: true });
+        await writeFile(legacySession, notes);
+        await expect(readSession(cwd)).resolves.toBeUndefined();
+
+        await prepare(cwd, input);
+
+        expect(await readFile(legacySession, 'utf8')).toBe(notes);
+        expect(await readSession(cwd)).toContain('kind: bug');
     });
 
     it('ignores the harness in .git/info/exclude when the exercise is a git repo', async () => {
@@ -100,10 +116,48 @@ describe('preparing the companion', () => {
 
         await writeFile(path.join(cwd, '.gitignore'), 'node_modules/\n');
         spawnSync('git', ['init'], { cwd, encoding: 'utf8' });
+        spawnSync('git', ['add', '.gitignore'], { cwd, encoding: 'utf8' });
+        spawnSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.com', 'commit', '-m', 'fixture'], {
+            cwd,
+            encoding: 'utf8',
+        });
         await prepare(cwd, input);
 
         expect(await readFile(path.join(cwd, '.gitignore'), 'utf8')).toBe('node_modules/\n');
-        expect(await readFile(path.join(cwd, '.git', 'info', 'exclude'), 'utf8')).toContain('.interview-companion/');
+        const exclude = await readFile(path.join(cwd, '.git', 'info', 'exclude'), 'utf8');
+        expect(exclude).toContain('.ai-interview-companion/');
+        expect(exclude).toContain('/AGENTS.md');
+        expect(spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd, encoding: 'utf8' }).stdout).toBe('');
+    });
+
+    it('does not ignore a pre-existing root AGENTS.md', async () => {
+        const cwd = await exercise();
+        const company = '# Company instructions\n';
+
+        await writeFile(path.join(cwd, 'AGENTS.md'), company);
+        spawnSync('git', ['init'], { cwd, encoding: 'utf8' });
+        await prepare(cwd, input);
+
+        const exclude = await readFile(path.join(cwd, '.git', 'info', 'exclude'), 'utf8');
+        expect(exclude).toContain('.ai-interview-companion/');
+        expect(exclude).not.toContain('/AGENTS.md');
+    });
+
+    it('ignores a generated pointer when setup runs below the Git root', async () => {
+        const repo = await exercise();
+        const cwd = path.join(repo, 'exercises', 'checkout');
+
+        await mkdir(cwd, { recursive: true });
+        spawnSync('git', ['init'], { cwd: repo, encoding: 'utf8' });
+        await prepare(cwd, input);
+
+        const exclude = spawnSync('git', ['rev-parse', '--git-path', 'info/exclude'], {
+            cwd: repo,
+            encoding: 'utf8',
+        }).stdout.trim();
+
+        expect(await readFile(path.resolve(repo, exclude), 'utf8')).toContain('/exercises/checkout/AGENTS.md');
+        expect(spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: repo, encoding: 'utf8' }).stdout).toBe('');
     });
 
     it('uses the repository exclude file in a linked worktree', async () => {
@@ -128,7 +182,9 @@ describe('preparing the companion', () => {
         }).stdout.trim();
 
         expect(await readFile(path.join(worktree, '.gitignore'), 'utf8')).toBe('keep-me\n');
-        expect(await readFile(path.resolve(worktree, exclude), 'utf8')).toContain('.interview-companion/');
+        const rules = await readFile(path.resolve(worktree, exclude), 'utf8');
+        expect(rules).toContain('.ai-interview-companion/');
+        expect(rules).toContain('/AGENTS.md');
     });
 
     it('replaces notes only on explicit reset while preserving company instructions', async () => {
@@ -136,7 +192,7 @@ describe('preparing the companion', () => {
 
         await writeFile(path.join(cwd, 'AGENTS.md'), '# Company');
         await prepare(cwd, input);
-        await writeFile(path.join(cwd, '.interview-companion', 'SESSION.md'), 'Old notes');
+        await writeFile(path.join(cwd, '.ai-interview-companion', 'SESSION.md'), 'Old notes');
         await prepare(cwd, { ...input, kind: 'design', context: 'Design {{setup}} literally.' }, { resetSession: true });
 
         const session = await readSession(cwd);
@@ -151,7 +207,7 @@ describe('preparing the companion', () => {
         const cwd = await exercise();
         await prepare(cwd, input);
 
-        const base = path.join(cwd, '.interview-companion');
+        const base = path.join(cwd, '.ai-interview-companion');
         const original = await readSession(cwd);
         await chmod(base, 0o555);
 
@@ -186,7 +242,7 @@ describe('preparing the companion', () => {
     it('does not mistake unreadable session state for a missing session', async () => {
         const cwd = await exercise();
 
-        await mkdir(path.join(cwd, '.interview-companion', 'SESSION.md'), { recursive: true });
+        await mkdir(path.join(cwd, '.ai-interview-companion', 'SESSION.md'), { recursive: true });
         await expect(prepare(cwd, input)).rejects.toMatchObject({ code: 'EISDIR' });
         await expect(access(path.join(cwd, 'AGENTS.md'))).rejects.toMatchObject({ code: 'ENOENT' });
     });

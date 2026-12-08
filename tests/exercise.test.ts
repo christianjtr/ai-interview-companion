@@ -59,6 +59,8 @@ describe('codebase type suggestion', () => {
         await writeFile(path.join(cwd, 'README.md'), '');
         await writeFile(path.join(cwd, 'AGENTS.md'), '');
         await mkdir(path.join(cwd, 'node_modules'));
+        await mkdir(path.join(cwd, '.interview-companion'));
+        await mkdir(path.join(cwd, '.ai-interview-companion'));
 
         await expect(suggestCodebase(cwd)).resolves.toEqual({
             value: 'greenfield',

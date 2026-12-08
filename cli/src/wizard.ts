@@ -118,7 +118,7 @@ export function setupOutro(copied: boolean): string {
 
 async function applySession(cwd: string, session: SessionInput, resetSession: boolean): Promise<void> {
     const progress = spinner();
-    progress.start(pc.cyan(`Writing playbooks under .interview-companion/ (${session.kind})`));
+    progress.start(pc.cyan(`Writing playbooks under .ai-interview-companion/ (${session.kind})`));
 
     const result = await prepare(cwd, session, { resetSession });
 

@@ -17,5 +17,5 @@ export function companionRoot(): string {
         dir = parent;
     }
 
-    throw new Error('Could not find playbooks/engineering/PLAYBOOK.md. Run from the interview-companion package.');
+    throw new Error('Could not find playbooks/engineering/PLAYBOOK.md. Run from the ai-interview-companion package.');
 }
