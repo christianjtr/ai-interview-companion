@@ -5,5 +5,5 @@
 ## Check
 
 - [ ] `pnpm run verify` passes locally
-- [ ] `dist/main.mjs` is in this PR if CLI source changed
+- [ ] Generated `dist/main.mjs` is not committed
 - [ ] Docs match behavior (no new promises the code does not keep)

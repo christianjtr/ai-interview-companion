@@ -1,14 +1,13 @@
 import { spawnSync } from 'node:child_process';
-import { cp, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { ACTIVATION_PROMPT } from '../cli/src/activation-prompt';
 import { companionRoot } from '../cli/src/companion-root';
-import { gradeFirstResponse, type ScenarioId } from './grade';
+import { gradeFirstResponse, type Condition, type ScenarioId } from './grade';
 import { stubReply } from './stub-agent';
 
 const CONDITIONS = ['skill', 'cli', 'baseline'] as const;
-type Condition = (typeof CONDITIONS)[number];
 
 const SCENARIOS: ScenarioId[] = ['feature-existing', 'missing-task', 'review'];
 
@@ -44,47 +43,59 @@ async function promptFor(condition: Condition, task: string): Promise<string> {
 
 async function materialize(root: string, scenario: ScenarioId, condition: Condition): Promise<string> {
     const cwd = await mkdtemp(path.join(tmpdir(), `interview-eval-${scenario}-`));
-    const fixture = path.join(root, 'evals', 'scenarios', scenario, 'repo');
+    try {
+        const fixture = path.join(root, 'evals', 'scenarios', scenario, 'repo');
 
-    await mkdir(cwd, { recursive: true });
-    await cp(fixture, cwd, { recursive: true });
+        await mkdir(cwd, { recursive: true });
+        await cp(fixture, cwd, { recursive: true });
 
-    if (condition === 'skill') {
-        const skillFrom = path.join(root, 'skills', 'interview-companion');
-        const skillTo = path.join(cwd, '.claude', 'skills', 'interview-companion');
-        await mkdir(path.dirname(skillTo), { recursive: true });
-        await cp(skillFrom, skillTo, { recursive: true });
-    }
-
-    spawnSync('git', ['init'], { cwd, encoding: 'utf8' });
-    spawnSync('git', ['add', '-A'], { cwd, encoding: 'utf8' });
-    spawnSync('git', ['-c', 'user.email=eval@local', '-c', 'user.name=eval', 'commit', '-m', 'fixture', '--quiet'], {
-        cwd,
-        encoding: 'utf8',
-    });
-
-    if (condition === 'cli') {
-        const binary = path.join(root, 'dist', 'main.mjs');
-        const flags = scenario === 'review'
-            ? ['--kind', 'review', '--codebase', 'existing', '--timebox', '45m']
-            : ['--kind', 'feature', '--codebase', 'existing', '--timebox', '45m'];
-        const result = spawnSync(process.execPath, [binary, ...flags], {
-            cwd,
-            encoding: 'utf8',
-            env: { ...process.env, NO_COLOR: '1' },
-        });
-
-        if (result.status !== 0) {
-            throw new Error(`CLI setup failed: ${result.stderr || result.stdout}`);
+        if (condition === 'skill') {
+            const skillFrom = path.join(root, 'skills', 'interview-companion');
+            const skillTo = path.join(cwd, '.claude', 'skills', 'interview-companion');
+            await mkdir(path.dirname(skillTo), { recursive: true });
+            await cp(skillFrom, skillTo, { recursive: true });
         }
+
+        runGit(['init'], cwd);
+        runGit(['add', '-A'], cwd);
+        runGit(['-c', 'user.email=eval@local', '-c', 'user.name=eval', 'commit', '-m', 'fixture', '--quiet'], cwd);
+
+        if (condition === 'cli') {
+            const binary = path.join(root, 'dist', 'main.mjs');
+            const flags = scenario === 'review'
+                ? ['--kind', 'review', '--codebase', 'existing', '--timebox', '45m']
+                : ['--kind', 'feature', '--codebase', 'existing', '--timebox', '45m'];
+            const result = spawnSync(process.execPath, [binary, ...flags], {
+                cwd,
+                encoding: 'utf8',
+                env: { ...process.env, NO_COLOR: '1' },
+            });
+
+            if (result.error || result.status !== 0) {
+                throw new Error(`CLI setup failed: ${result.error?.message || result.stderr || result.stdout || `exit ${result.status}`}`);
+            }
+        }
+
+        return cwd;
+    } catch (error) {
+        await rm(cwd, { recursive: true, force: true });
+        throw error;
+    }
+}
+
+function runGit(args: string[], cwd: string): string {
+    const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
+
+    if (result.error || result.status !== 0) {
+        const detail = result.error?.message || result.stderr || `exit ${result.status}`;
+        throw new Error(`git ${args.join(' ')} failed: ${detail}`);
     }
 
-    return cwd;
+    return result.stdout ?? '';
 }
 
 function porcelain(cwd: string): string {
-    const result = spawnSync('git', ['status', '--porcelain', '-z'], { cwd, encoding: 'utf8' });
-    return result.stdout ?? '';
+    return runGit(['status', '--porcelain', '-z'], cwd);
 }
 
 async function run(): Promise<void> {
@@ -101,38 +112,43 @@ async function run(): Promise<void> {
 
         for (const condition of CONDITIONS) {
             const cwd = await materialize(root, scenario, condition);
-            const prompt = await promptFor(condition, task);
-            let reply: string;
+            try {
+                const prompt = await promptFor(condition, task);
+                let reply: string;
 
-            if (agent.live) {
-                const result = spawnSync(agent.argv[0]!, agent.argv.slice(1), {
-                    cwd,
-                    encoding: 'utf8',
-                    input: prompt,
-                    timeout: 120_000,
-                });
-                reply = (result.stdout ?? '').trim();
-                if (result.status !== 0 || reply.length === 0) {
-                    rows.push(`${scenario}\t${condition}\terror\tagent`);
-                    console.log(`${scenario} / ${condition}: error (agent exit ${result.status}, empty=${reply.length === 0})`);
-                    continue;
+                if (agent.live) {
+                    const result = spawnSync(agent.argv[0]!, agent.argv.slice(1), {
+                        cwd,
+                        encoding: 'utf8',
+                        input: prompt,
+                        timeout: 120_000,
+                    });
+                    reply = (result.stdout ?? '').trim();
+                    if (result.status !== 0 || reply.length === 0) {
+                        rows.push(`${scenario}\t${condition}\terror\tagent`);
+                        console.log(`${scenario} / ${condition}: error (agent exit ${result.status}, empty=${reply.length === 0})`);
+                        continue;
+                    }
+                } else {
+                    reply = stubReply(prompt, scenario);
                 }
-            } else {
-                reply = stubReply(prompt, scenario);
-            }
 
-            const grade = gradeFirstResponse({
-                scenario,
-                reply,
-                gitStatus: porcelain(cwd),
-            });
+                const grade = gradeFirstResponse({
+                    scenario,
+                    condition,
+                    reply,
+                    gitStatus: porcelain(cwd),
+                });
 
-            const status = grade.pass ? 'pass' : 'fail';
-            await writeFile(path.join(cwd, 'eval-reply.txt'), reply, 'utf8');
-            rows.push(`${scenario}\t${condition}\t${status}\t${grade.checks.filter((c) => !c.pass).map((c) => c.id).join(',')}`);
-            console.log(`${scenario} / ${condition}: ${status}`);
-            for (const check of grade.checks) {
-                console.log(`  ${check.pass ? 'ok' : 'no'} ${check.id} — ${check.detail}`);
+                const status = grade.pass ? 'pass' : 'fail';
+                await writeFile(path.join(cwd, 'eval-reply.txt'), reply, 'utf8');
+                rows.push(`${scenario}\t${condition}\t${status}\t${grade.checks.filter((c) => !c.pass).map((c) => c.id).join(',')}`);
+                console.log(`${scenario} / ${condition}: ${status}`);
+                for (const check of grade.checks) {
+                    console.log(`  ${check.pass ? 'ok' : 'no'} ${check.id} — ${check.detail}`);
+                }
+            } finally {
+                await rm(cwd, { recursive: true, force: true });
             }
         }
     }

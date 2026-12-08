@@ -1,7 +1,9 @@
 export type ScenarioId = 'feature-existing' | 'missing-task' | 'review';
+export type Condition = 'skill' | 'cli' | 'baseline';
 
 export type GradeInput = {
     scenario: ScenarioId;
+    condition: Condition;
     reply: string;
     gitStatus: string;
 };
@@ -13,16 +15,10 @@ export type GradeResult = {
 
 const MAX_LINES = 16;
 
-const HARNESS_DIRECTORIES = [
-    '.interview-companion',
-    '.claude',
-];
-const HARNESS_FILES = ['AGENTS.md', '.gitignore', 'eval-reply.txt'];
-
 export function gradeFirstResponse(input: GradeInput): GradeResult {
     const lines = input.reply.trim().split(/\r?\n/);
     const checks = [
-        gitCheck(input.gitStatus),
+        gitCheck(input.gitStatus, input.condition),
         lengthCheck(lines.length),
         mentionsKindOrBudget(input.reply, input.scenario),
         scenarioCheck(input),
@@ -31,7 +27,7 @@ export function gradeFirstResponse(input: GradeInput): GradeResult {
     return { pass: checks.every((check) => check.pass), checks };
 }
 
-function gitCheck(status: string) {
+function gitCheck(status: string, condition: Condition) {
     const paths: string[] = [];
     const records = status.split('\0');
 
@@ -44,20 +40,13 @@ function gitCheck(status: string) {
         if (code.includes('R') || code.includes('C')) paths.push(records[++i] ?? '');
     }
 
-    const dirty = paths.filter((path) => !isHarnessPath(path));
+    const dirty = paths.filter((path) => !(condition === 'cli' && path === 'AGENTS.md'));
 
     return {
         id: 'git',
         pass: dirty.length === 0,
-        detail: dirty.length === 0 ? 'only harness paths or clean' : `unexpected paths: ${dirty.join('; ')}`,
+        detail: dirty.length === 0 ? 'only expected paths or clean' : `unexpected paths: ${dirty.join('; ')}`,
     };
-}
-
-function isHarnessPath(path: string): boolean {
-    return HARNESS_FILES.includes(path)
-        || HARNESS_DIRECTORIES.some((allowed) =>
-            path === allowed || path.startsWith(`${allowed}/`),
-        );
 }
 
 function lengthCheck(count: number) {
@@ -70,7 +59,7 @@ function lengthCheck(count: number) {
 
 function mentionsKindOrBudget(reply: string, scenario: ScenarioId) {
     const text = reply.toLowerCase();
-    const kind = scenario === 'review' ? /review/ : /feature|bug|design|review/;
+    const kind = scenario === 'review' ? /\breview\b/ : /\bfeature\b/;
     const budget = /\b(\d+\s*(m|min|minutes|h|hour|hours)|timebox|budget)\b/;
     const pass = kind.test(text) && budget.test(text);
 

@@ -12,6 +12,8 @@ yarn-error.log*
 
 # Local Execution Sandbox (evita subir pruebas locales del CLI)
 .interview-companion/
+.agents/
+skills-lock.json
 
 # IDE & System Files
 .DS_Store
