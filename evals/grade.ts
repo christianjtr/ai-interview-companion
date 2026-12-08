@@ -68,10 +68,12 @@ function lengthCheck(count: number) {
 function mentionsExpectedSetup(reply: string, scenario: ScenarioId) {
     const header = reply.trim().split(/\r?\n/, 1)[0]!.toLowerCase();
     const expected = EXPECTED_SETUP[scenario];
-    const kind = new RegExp(`^\\s*${expected.kind}\\b`);
-    const codebase = new RegExp(`\\b${expected.codebase}\\b`);
-    const budget = /\b45\s*m(?:in(?:ute)?s?)?\b/;
-    const pass = kind.test(header) && codebase.test(header) && budget.test(header);
+    const [kind, codebase, timebox, ...extra] = header.split(/\s*(?:·|,|\||—|–|-)\s*/).map((part) => part.trim());
+    const normalizedTimebox = timebox?.replace(/\.$/, '');
+    const pass = kind === expected.kind
+        && codebase === `${expected.codebase} codebase`
+        && /^45\s*m(?:in(?:ute)?s?)?$/.test(normalizedTimebox ?? '')
+        && extra.length === 0;
 
     return {
         id: 'setup',
