@@ -16,6 +16,8 @@ Exercise: ${kind}. Time budget: ${timebox}. Setup did not start the timer; I wil
 Use the exercise kind and time budget printed here, even if saved setup notes differ.
 ${session}
 Ask for the actual task, acceptance criteria, and constraints if missing. Do not invent requirements.
+Keep the first response short.
 Route: ${route[kind]}
-Fit the work to the time budget. Propose the outcome, main uncertainty, first proof, and handoff time. Wait for my confirmation before implementation.`;
+Fit the work to the time budget. Propose the outcome, main uncertainty, first proof, and handoff time. Wait for my confirmation before implementation.
+Close with what changed, what you verified, remaining limits, and the next step.`;
 }
