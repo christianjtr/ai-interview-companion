@@ -66,7 +66,7 @@ export async function runSetup(cwd: string, flags: CliFlags): Promise<void> {
 
     const saved = savedSettings(existing);
     const missingInput = (flags.kind ?? saved.kind) === undefined || (flags.timebox ?? saved.timebox) === undefined;
-    if (missingInput && process.stdin.isTTY !== true && !process.env.VITEST) {
+    if (missingInput && process.stdin.isTTY !== true) {
         throw new Error('Pass --kind and --timebox, or run in a terminal.');
     }
 

@@ -6,16 +6,17 @@
 
 - **Milestone:** Validate the `0.1.0` package and CLI locally before deciding whether to publish.
 - **Task:** Run local smoke tests, then continue to the candidate pilot. Do not publish until the maintainer asks.
-- **Base:** PR #17 is integrated into `main` at `edd894e`.
-- **Branch:** `docs/release/local-testing-handoff`.
+- **Base:** PR #18 is integrated into `main` at `52f8165`.
+- **Branch:** `fix/audit/prepublish-findings` (current audit-fix work).
 
 ## Completed
 
 - The CLI sends only the activation prompt to stdout; its exercise heading, session notice, and paste-ready reminders go to stderr.
 - Package version is `0.1.0`; the package includes the built CLI at `dist/main.mjs`.
-- README includes the macOS `pbcopy` example and skill-install locations for OpenCode, Claude Code, and Codex.
+- README's pre-release install and clipboard commands use the GitHub package until npm publication; skill-install locations cover OpenCode, Claude Code, and Codex.
 - Distribution tests pack and install the package locally, then check prompt output, stderr guidance, session handling, and that the exercise repo stays clean.
-- `pnpm run verify` passed: 45 tests, typecheck, build, and artifact checks. This run used Node 25.8.2 and pnpm 12.9.1, not the documented Node 24 and pnpm 12.8.1.
+- Audit fixes on this branch pin GitHub Actions by SHA, update vulnerable test tooling, and keep non-interactive CLI behavior independent of `VITEST`.
+- `pnpm run verify` passed: 46 tests, typecheck, build, and artifact checks. This run used Node 25.8.2 and pnpm 12.9.1, not the documented Node 24 and pnpm 12.8.1.
 - `npm publish --dry-run` showed 34 package files and no `bin` warning. npm did emit `EBADDEVENGINES` warnings because npm was invoked while the project declares pnpm.
 
 No real npm publication or candidate pilot has happened.
@@ -27,7 +28,7 @@ No real npm publication or candidate pilot has happened.
 1. Repeat `pnpm install --frozen-lockfile` and `pnpm run verify` with the documented Node 24 and pnpm 12.8.1 toolchain.
 2. Do a manual smoke test in a disposable Git repository, using the locally built CLI or a locally packed tarball:
    - Capture stdout and stderr separately. Confirm stdout contains only the prompt and stderr contains the heading, session notice, and both reminders.
-   - Pipe stdout to the clipboard and paste it into an agent; confirm no heading or setup notice was copied. The README's `npx ... | pbcopy` command targets macOS and the published package, so use the local build for this pre-publish check.
+   - Pipe stdout to the clipboard and paste it into an agent; confirm no heading or setup notice was copied. The README's `pbcopy` example is macOS-specific; use a local build if you want to avoid the GitHub install during this pre-publish check.
    - Check the disposable repo for unexpected changes. The CLI may save `.ai-interview-companion/SESSION.md` and add an ignore entry to `.git/info/exclude`; do not test against a repository with valuable uncommitted work.
 3. Optionally run `npm pack --dry-run` to inspect the package listing directly. The earlier `npm publish --dry-run` already showed 34 files, and automated tests exercise a local packed install.
 
@@ -52,7 +53,7 @@ Do not publish `0.1.0`, create a release, or configure external publishing while
 
 ## Risks and limits
 
-- The latest full verification used newer Node and pnpm versions than the documented development toolchain. Repeat on the pinned versions before release; consumer support is Node 22+.
+- The latest full verification used Node 25.8.2 and pnpm 12.9.1 rather than the documented Node 24 and pnpm 12.8.1. Repeat on the pinned versions before release; consumer support is Node 22+.
 - The npm `EBADDEVENGINES` warning is non-blocking in the recorded dry run, but makes npm lifecycle output noisy.
 - The CLI's clipboard behavior has automated stream-separation coverage, but the real shell/clipboard/agent round trip remains unverified. Only macOS has a clipboard command documented in the README.
 - The package's registry availability and npm account authorization are unknown now; the previous `E404` and `ENEEDAUTH` are not current confirmation.
@@ -63,20 +64,23 @@ Do not publish `0.1.0`, create a release, or configure external publishing while
 
 | Check | Result | Notes |
 |---|---|---|
-| `pnpm run verify` | Passed | 45 tests; Node 25.8.2 / pnpm 12.9.1, not the documented versions. |
+| `pnpm run verify` | Passed | 46 tests; Node 25.8.2 / pnpm 12.9.1, not the documented versions. |
+| `pnpm audit` | Passed | No known vulnerabilities after updating Vitest's dependency tree. |
+| `pnpm audit --prod` | Passed | No known production dependency vulnerabilities. |
 | `npm publish --dry-run` | Passed | 34 files; no `bin` warning; emitted `EBADDEVENGINES` warnings. No publish occurred. |
 | `npm pack --dry-run` | Not run | Optional; the publish dry run and local packed-install test provide related coverage. |
 | Manual clipboard / agent smoke test | Not run | Use a disposable repo and local build until a package is published. |
 | `npm whoami` | Blocked | Last attempt returned `ENEEDAUTH`. |
+| `npm view ai-interview-companion@0.1.0 version` | Blocked | Last check returned `E404`; recheck if publication is resumed. |
 | Candidate pilot | Not run | Protocol is in `playbooks/community/PILOT.md`. |
 
 ## Git status
 
-- **Branch:** `docs/release/local-testing-handoff`, based on integrated `main` at `edd894e`.
-- **At handoff creation:** `HANDOFF.md` was the only untracked task file; the working tree was otherwise clean.
+- **Branch:** `fix/audit/prepublish-findings`, based on integrated `main` at `52f8165`.
+- **At handoff update:** Audit fixes are implemented and verified on this branch; the earlier handoff change is already integrated.
 - **Pre-existing user changes:** None at task start.
-- **Review:** Pending when this handoff was created; use Git status for the current commit state.
-- **Integration:** This handoff change is separate from `main`; the code work described above is already integrated there.
+- **Review:** Awaiting review for the audit fixes.
+- **Integration:** Earlier code and handoff are integrated in `main`; audit fixes are not yet integrated.
 
 ## Recommended next action
 
