@@ -16,18 +16,14 @@ You need:
 - A coding agent you already use
 - Permission to use AI in the interview
 
-The npm package is not published yet. Open a terminal and move to your exercise repository's root folder (the folder containing its README or project files):
+Open a terminal and move to your exercise repository's root folder (the folder containing its README or project files):
 
 ```bash
 cd /path/to/your/exercise
-npx github:christianjtr/ai-interview-companion
-```
-
-Replace `/path/to/your/exercise` with your repository's actual folder. The GitHub install requires an internet connection and builds the CLI on first use. After the first npm release, the command will be:
-
-```bash
 npx ai-interview-companion
 ```
+
+Replace `/path/to/your/exercise` with your repository's actual folder. Try the command at least a day before the interview to confirm your setup. The npm package includes the compiled CLI; a direct GitHub install (`npx github:christianjtr/ai-interview-companion`) requires an internet connection and builds the CLI on first use.
 
 The CLI asks for two things:
 
@@ -79,7 +75,7 @@ If Git cannot safely hide the file—or you are outside a Git checkout—the CLI
 For non-interactive use, pass both `--kind` and `--timebox`, for example:
 
 ```bash
-npx github:christianjtr/ai-interview-companion --kind bug --timebox 45m
+npx ai-interview-companion --kind bug --timebox 45m
 ```
 
 These options override saved settings for that run only. Edit `.ai-interview-companion/SESSION.md` to change saved defaults.
