@@ -6,6 +6,7 @@ export type CliFlags = {
     version: boolean;
     kind?: Kind;
     timebox?: string;
+    practice?: true;
 };
 
 export function parseArgs(argv: string[]): CliFlags {
@@ -15,6 +16,7 @@ export function parseArgs(argv: string[]): CliFlags {
         const arg = argv[i]!;
         if (arg === '-h' || arg === '--help') flags.help = true;
         else if (arg === '-v' || arg === '--version') flags.version = true;
+        else if (arg === '--practice') flags.practice = true;
         else if (arg === '--kind' || arg.startsWith('--kind=')) {
             const value = arg === '--kind' ? argv[++i] : arg.slice('--kind='.length);
             if (value !== 'feature' && value !== 'bug' && value !== 'review' && value !== 'design') {

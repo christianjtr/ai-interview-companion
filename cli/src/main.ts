@@ -9,10 +9,11 @@ ai-interview-companion v${pkg.version}
 Prepare a focused prompt for an AI-assisted coding interview.
 
 Usage:
-  ai-interview-companion [--kind feature|bug|review|design] [--timebox 45m]
+  ai-interview-companion [--kind feature|bug|review|design] [--timebox 45m] [--practice]
 
 Without options, the CLI asks for the exercise kind and time budget.
 Options:
+  --practice       Create practice/ here and print a prompt for your agent
   -h, --help       Show this help
   -v, --version    Show the version
 `);
