@@ -40,7 +40,7 @@ That is 17 files. Check one link end to end: open a prompt, confirm the phase it
 This repo cannot enable branch protection from a commit. After `gh auth login`, from a machine with admin on the repository:
 
 ```bash
-gh api --method PUT "repos/christianjtr/ai-interview-companion/rulesets" \
+gh api --method POST "repos/christianjtr/ai-interview-companion/rulesets" \
   --input - <<'EOF'
 {
   "name": "Protect main",
