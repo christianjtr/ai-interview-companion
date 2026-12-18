@@ -7,7 +7,7 @@ Choose a realistic scope, prove the risky part early, and leave time to explain 
 
 It does not run the interview, start a timer, or make the agent follow the prompt. You lead; the agent accelerates.
 
-![Three-step workflow: choose the task and time, work with your coding agent, then deliver and explain the result.](assets/ai-interview-companion.jpeg)
+![Optional practice: create a challenge and solve it in a fresh session, then choose the interview task and time, work with your coding agent, and explain the result.](assets/ai-interview-companion.jpeg)
 
 ## Quick start
 
