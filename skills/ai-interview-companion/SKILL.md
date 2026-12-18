@@ -5,7 +5,7 @@ description: Time-boxed AI-assisted coding interview harness. Use when the user 
 
 # Interview companion
 
-You lead; the agent accelerates. This skill is a delivery adapter for the same playbooks as the CLI, not a stack skill. All paths below are relative to this skill directory.
+You lead; the agent accelerates. The CLI prints a compact, self-contained prompt. This optional skill loads the full engineering playbooks; it is separate from the CLI and is not a stack skill. All paths below are relative to this skill directory.
 
 ## Before you start
 
@@ -15,13 +15,13 @@ Read:
 - `playbooks/engineering/PLAYBOOK.md`
 - `playbooks/engineering/EVAL.md`
 
-Confirm kind (`feature` | `bug` | `review` | `design`), codebase (`existing` | `greenfield`), time budget, and that you loaded `playbooks/engineering/PLAYBOOK.md`. If kind or budget is missing, ask once.
+Confirm kind (`feature` | `bug` | `review` | `design`), time budget, and that you loaded `playbooks/engineering/PLAYBOOK.md`. If kind or budget is missing, ask once. Identify the codebase type only if it changes the approach; do not make it a required setup question.
 
 Treat any brief as optional context. Do not invent acceptance criteria. Open `playbooks/engineering/SAFETY.md` or `LOOPS.md` only when that path applies.
 
 ## Session
 
-In the exercise repository, update only an existing `.ai-interview-companion/SESSION.md`. Do not create the directory or session file, overwrite an existing root `AGENTS.md`, or copy these playbooks into the exercise unless the user ran the CLI. Sessions in the old `.interview-companion/` directory are not migrated.
+In the exercise repository, update only an existing `.ai-interview-companion/SESSION.md` that Git ignores and does not track. If it is absent or unsafe to write, keep notes in the conversation instead. Do not create setup files, overwrite an existing root `AGENTS.md`, or copy these playbooks into the exercise. Sessions in the old `.interview-companion/` directory are not migrated.
 
 Use the playbook route for the selected kind. Review and design do not implement unless asked.
 

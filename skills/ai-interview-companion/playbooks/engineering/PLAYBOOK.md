@@ -19,7 +19,7 @@ For an **existing codebase**, trace the relevant flow, identify conventions and 
 
 ## Start with a short, task-specific plan
 
-Read the session's kind, codebase, budget, and brief. If the task or acceptance criteria are missing, ask before choosing a slice. Confirm whether success means full completion, a thin end-to-end slice, or depth in one area; do not assume incomplete work is acceptable.
+Read the session's kind and budget only when its file is ignored and untracked. If either is missing, ask once. Ask for the task and acceptance criteria if missing. Identify existing/greenfield context from the repository only when it changes the approach. Confirm whether success means full completion, a thin end-to-end slice, or depth in one area; do not assume incomplete work is acceptable.
 
 Suggest the smallest useful outcome, the main uncertainty, the first check that could disprove the approach, and time to reserve for handoff. Name one important deferral or alternative only if relevant. Confirm the plan with the candidate before implementation. Keep the first response short; the candidate does not need to learn the phase names.
 
