@@ -7,6 +7,13 @@ describe('clipboard', () => {
         expect(copyToClipboard('prompt', [['ai-interview-companion-no-such-clipboard']])).toBe(false);
     });
 
+    it('returns promptly when a clipboard command hangs', () => {
+        const started = Date.now();
+
+        expect(copyToClipboard('prompt', [[process.execPath, '-e', 'setTimeout(() => {}, 5000)']])).toBe(false);
+        expect(Date.now() - started).toBeLessThan(3000);
+    });
+
     it('tells the candidate to paste when copy failed', () => {
         expect(setupOutro(false)).toContain('Clipboard unavailable.');
         expect(setupOutro(false)).toContain('Paste the prompt above.');

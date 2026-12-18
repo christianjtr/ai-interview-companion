@@ -14,6 +14,7 @@ export function copyToClipboard(text: string, candidates = COMMANDS[process.plat
                 input: text,
                 encoding: 'utf8',
                 stdio: ['pipe', 'ignore', 'ignore'],
+                timeout: 1000,
             });
 
             if (result.status === 0) return true;

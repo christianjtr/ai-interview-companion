@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { access, chmod, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { access, chmod, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { prepare, readSession, type SessionInput } from '../cli/src/prepare';
@@ -158,7 +158,7 @@ describe('preparing the companion', () => {
             await chmod(excludePath, 0o644);
         }
 
-        await prepare(cwd);
+        await prepare(cwd, input);
 
         expect(await readFile(excludePath, 'utf8')).toContain('/AGENTS.md');
         expect(spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd, encoding: 'utf8' }).stdout).toBe('');
@@ -181,7 +181,7 @@ describe('preparing the companion', () => {
         expect(spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: repo, encoding: 'utf8' }).stdout).toBe('');
     });
 
-    it('uses the repository exclude file in a linked worktree', async () => {
+    it('does not hide another worktree AGENTS.md through the shared exclude file', async () => {
         const repo = await exercise();
         const worktree = `${repo}-worktree`;
         directories.push(worktree);
@@ -195,7 +195,7 @@ describe('preparing the companion', () => {
         expect((await stat(path.join(worktree, '.git'))).isFile()).toBe(true);
 
         await writeFile(path.join(worktree, '.gitignore'), 'keep-me\n');
-        await prepare(worktree, input);
+        await prepare(repo, input);
 
         const exclude = spawnSync('git', ['rev-parse', '--git-path', 'info/exclude'], {
             cwd: worktree,
@@ -205,7 +205,12 @@ describe('preparing the companion', () => {
         expect(await readFile(path.join(worktree, '.gitignore'), 'utf8')).toBe('keep-me\n');
         const rules = await readFile(path.resolve(worktree, exclude), 'utf8');
         expect(rules).toContain('.ai-interview-companion/');
-        expect(rules).toContain('/AGENTS.md');
+        expect(rules).not.toContain('/AGENTS.md');
+        await expect(access(path.join(repo, 'AGENTS.md'))).rejects.toMatchObject({ code: 'ENOENT' });
+
+        await writeFile(path.join(worktree, 'AGENTS.md'), '# Other worktree instructions\n');
+        expect(spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: worktree, encoding: 'utf8' }).stdout)
+            .toContain('?? AGENTS.md');
     });
 
     it('replaces notes only on explicit reset while preserving company instructions', async () => {
@@ -241,6 +246,64 @@ describe('preparing the companion', () => {
         }
     });
 
+    it('preserves session notes when Git ignore setup fails during reset', async () => {
+        const cwd = await exercise();
+        spawnSync('git', ['init'], { cwd, encoding: 'utf8' });
+        await prepare(cwd, input);
+
+        const original = await readSession(cwd);
+        const excludePath = path.join(cwd, '.git', 'info', 'exclude');
+        await rm(excludePath);
+        await mkdir(excludePath);
+
+        await expect(prepare(cwd, { ...input, kind: 'design' }, { resetSession: true })).rejects.toMatchObject({ code: 'EISDIR' });
+        expect(await readSession(cwd)).toBe(original);
+    });
+
+    it('refuses linked setup directories and guidance files', async () => {
+        const cwd = await exercise();
+        const outside = await exercise();
+        const outsideSession = path.join(outside, 'SESSION.md');
+        await writeFile(outsideSession, 'Keep this file.\n');
+        await symlink(outside, path.join(cwd, '.ai-interview-companion'));
+
+        await expect(prepare(cwd, input)).rejects.toThrow('symbolic link');
+        expect(await readFile(outsideSession, 'utf8')).toBe('Keep this file.\n');
+
+        const second = await exercise();
+        const destination = path.join(second, '.ai-interview-companion');
+        const outsidePlaybook = path.join(outside, 'PLAYBOOK.md');
+        await mkdir(destination);
+        await writeFile(outsidePlaybook, 'Keep this guidance.\n');
+        await symlink(outsidePlaybook, path.join(destination, 'PLAYBOOK.md'));
+
+        await expect(prepare(second, input)).rejects.toThrow('symbolic link');
+        expect(await readFile(outsidePlaybook, 'utf8')).toBe('Keep this guidance.\n');
+    });
+
+    it('refuses to save a session when Git ignore rules expose it', async () => {
+        const cwd = await exercise();
+        spawnSync('git', ['init'], { cwd, encoding: 'utf8' });
+        await writeFile(path.join(cwd, '.gitignore'), '.ai-interview-companion/\n!.ai-interview-companion/\n');
+
+        await expect(prepare(cwd, input)).rejects.toThrow('Git does not ignore .ai-interview-companion/SESSION.md');
+        await expect(access(path.join(cwd, '.ai-interview-companion', 'SESSION.md'))).rejects.toMatchObject({ code: 'ENOENT' });
+    });
+
+    it('refuses to use a session file that Git already tracks', async () => {
+        const cwd = await exercise();
+        const destination = path.join(cwd, '.ai-interview-companion');
+        const sessionFile = path.join(destination, 'SESSION.md');
+        const notes = '# Tracked notes\n';
+        spawnSync('git', ['init'], { cwd, encoding: 'utf8' });
+        await mkdir(destination);
+        await writeFile(sessionFile, notes);
+        spawnSync('git', ['add', '.ai-interview-companion/SESSION.md'], { cwd, encoding: 'utf8' });
+
+        await expect(prepare(cwd)).rejects.toThrow('.ai-interview-companion/SESSION.md is already tracked');
+        expect(await readFile(sessionFile, 'utf8')).toBe(notes);
+    });
+
     it('asks the agent for missing task details instead of inventing a slice', async () => {
         const cwd = await exercise();
 
@@ -264,7 +327,7 @@ describe('preparing the companion', () => {
         const cwd = await exercise();
 
         await mkdir(path.join(cwd, '.ai-interview-companion', 'SESSION.md'), { recursive: true });
-        await expect(prepare(cwd, input)).rejects.toMatchObject({ code: 'EISDIR' });
+        await expect(prepare(cwd, input)).rejects.toThrow('Expected a regular file');
         await expect(access(path.join(cwd, 'AGENTS.md'))).rejects.toMatchObject({ code: 'ENOENT' });
     });
 });

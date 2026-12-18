@@ -21,7 +21,7 @@ Treat any brief as optional context. Do not invent acceptance criteria. Open `pl
 
 ## Session
 
-In the exercise repository, write only `.ai-interview-companion/SESSION.md` (create the directory if needed). Do not overwrite an existing root `AGENTS.md`. Do not copy these playbooks into the exercise unless the user ran the CLI. Sessions in the old `.interview-companion/` directory are not migrated.
+In the exercise repository, update only an existing `.ai-interview-companion/SESSION.md`. Do not create the directory or session file, overwrite an existing root `AGENTS.md`, or copy these playbooks into the exercise unless the user ran the CLI. Sessions in the old `.interview-companion/` directory are not migrated.
 
 Use the playbook route for the selected kind. Review and design do not implement unless asked.
 

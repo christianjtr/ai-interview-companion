@@ -40,6 +40,52 @@ async function fixture() {
     return { cwd, binary, run };
 }
 
+async function packedFixture() {
+    const root = await mkdtemp(path.join(tmpdir(), 'interview-packed-package-'));
+    directories.push(root);
+
+    const { stdout } = await exec('npm', [
+        'pack',
+        '--ignore-scripts',
+        '--json',
+        '--pack-destination',
+        root,
+    ], {
+        cwd: companionRoot(),
+        timeout: 30_000,
+    });
+    const [{ filename }] = JSON.parse(stdout) as [{ filename: string }];
+    const installed = path.join(root, 'installed');
+    const cwd = path.join(root, 'exercise');
+
+    await mkdir(installed);
+    await mkdir(cwd);
+    await exec('npm', [
+        'install',
+        '--ignore-scripts',
+        '--offline',
+        '--no-audit',
+        '--no-fund',
+        '--prefix',
+        installed,
+        path.join(root, filename),
+    ], { timeout: 30_000 });
+
+    const binary = path.join(installed, 'node_modules', 'ai-interview-companion', 'dist', 'main.mjs');
+    const run = (...args: string[]) => {
+        const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: '1' };
+        delete env.VITEST;
+
+        return exec(process.execPath, [binary, ...args], {
+            cwd,
+            timeout: 10_000,
+            env,
+        });
+    };
+
+    return { cwd, run };
+}
+
 function wizard(cwd: string, binary: string, args: string[], steps: [string, string][]): Promise<string> {
     return new Promise((resolve, reject) => {
         const child = spawn(process.execPath, [binary, ...args], {
@@ -78,6 +124,16 @@ afterEach(async () => {
 });
 
 describe('shipped CLI (run build before these tests)', () => {
+    it('creates a session from the installed npm archive', async () => {
+        const { cwd, run } = await packedFixture();
+
+        await run('--kind', 'bug', '--codebase', 'existing', '--timebox', '45m');
+
+        const session = await readFile(path.join(cwd, '.ai-interview-companion', 'SESSION.md'), 'utf8');
+        expect(session).toContain('kind: bug');
+        expect(session).toContain('timebox: 45m');
+    });
+
     it('shows help without dependencies, source files, or writes to the exercise', async () => {
         const { cwd, run } = await fixture();
         const { stdout } = await run('--help');

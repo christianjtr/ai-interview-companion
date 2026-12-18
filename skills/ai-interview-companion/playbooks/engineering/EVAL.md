@@ -13,7 +13,7 @@ Run these checks on your own reply before sending it. Answer pass or fail. If an
 
 ## During
 
-- Ask, constraint, reversal, or deferral changed → update `SESSION.md`; do not announce the write.
+- Ask, constraint, reversal, or deferral changed and `SESSION.md` exists → update it; do not create it or announce the write.
 - A timing decision with no time update from the candidate → ask once; do not infer minutes from message count.
 
 ## Handoff

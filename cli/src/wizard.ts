@@ -93,15 +93,20 @@ export function finishSetup(result: Awaited<ReturnType<typeof prepare>>): void {
         );
     } else {
         note(
-            pc.gray(`Preserved existing ${pc.cyan('./AGENTS.md')}. The agent will load your setup harness context explicitly.`),
+            pc.gray(`No workspace pointer was added. Any existing ${pc.cyan('AGENTS.md')} was left untouched; paste the activation prompt to load the harness.`),
             pc.blue('ENVIRONMENT PRESERVED')
         );
     }
 
+    note(
+        pc.bold(pc.cyan(ACTIVATION_PROMPT)),
+        pc.blue('ACTIVATION PROMPT')
+    );
+
     const copied = process.stdout.isTTY === true && copyToClipboard(ACTIVATION_PROMPT);
 
     note(
-        pc.bold(pc.cyan(ACTIVATION_PROMPT)),
+        pc.gray(copied ? 'Paste the copied prompt into your AI agent.' : 'Paste the prompt above into your AI agent.'),
         pc.bgCyan(pc.black(pc.bold(copied ? ' COPIED — ALSO PASTE INTO YOUR AI AGENT ' : ' COPY THIS PROMPT INTO YOUR AI AGENT ')))
     );
 
