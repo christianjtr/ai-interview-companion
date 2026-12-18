@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { execFile, spawn } from 'node:child_process';
+import { execFile, spawn, spawnSync } from 'node:child_process';
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -11,94 +11,63 @@ const directories: string[] = [];
 
 async function fixture() {
     const root = await mkdtemp(path.join(tmpdir(), 'interview-distribution-'));
-
     directories.push(root);
 
     const installed = path.join(root, 'package with spaces');
     const cwd = path.join(root, 'exercise');
-
-    await mkdir(cwd);
     await mkdir(installed);
-
-    for (const folder of ['dist', 'playbooks', 'deploy']) {
+    await mkdir(cwd);
+    for (const folder of ['dist', 'deploy']) {
         await cp(path.join(companionRoot(), folder), path.join(installed, folder), { recursive: true });
     }
 
     const binary = path.join(installed, 'dist', 'main.mjs');
-
     const run = (...args: string[]) => {
         const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: '1' };
         delete env.VITEST;
-
-        return exec(process.execPath, [binary, ...args], {
-            cwd,
-            timeout: 10_000,
-            env,
-        });
+        return exec(process.execPath, [binary, ...args], { cwd, timeout: 10_000, env });
     };
-
     return { cwd, binary, run };
 }
 
 async function packedFixture() {
     const root = await mkdtemp(path.join(tmpdir(), 'interview-packed-package-'));
     directories.push(root);
-
-    const { stdout } = await exec('npm', [
-        'pack',
-        '--ignore-scripts',
-        '--json',
-        '--pack-destination',
-        root,
-    ], {
+    const { stdout } = await exec('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', root], {
         cwd: companionRoot(),
         timeout: 30_000,
     });
     const [{ filename }] = JSON.parse(stdout) as [{ filename: string }];
     const installed = path.join(root, 'installed');
     const cwd = path.join(root, 'exercise');
-
     await mkdir(installed);
     await mkdir(cwd);
     await exec('npm', [
-        'install',
-        '--ignore-scripts',
-        '--offline',
-        '--no-audit',
-        '--no-fund',
-        '--prefix',
-        installed,
-        path.join(root, filename),
+        'install', '--ignore-scripts', '--offline', '--no-audit', '--no-fund',
+        '--prefix', installed, path.join(root, filename),
     ], { timeout: 30_000 });
 
     const binary = path.join(installed, 'node_modules', 'ai-interview-companion', 'dist', 'main.mjs');
     const run = (...args: string[]) => {
         const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: '1' };
         delete env.VITEST;
-
-        return exec(process.execPath, [binary, ...args], {
-            cwd,
-            timeout: 10_000,
-            env,
-        });
+        return exec(process.execPath, [binary, ...args], { cwd, timeout: 10_000, env });
     };
-
     return { cwd, run };
 }
 
-function wizard(cwd: string, binary: string, args: string[], steps: [string, string][]): Promise<string> {
+function wizard(cwd: string, binary: string, steps: [string, string][]): Promise<string> {
     return new Promise((resolve, reject) => {
-        const child = spawn(process.execPath, [binary, ...args], {
+        const child = spawn(process.execPath, [binary], {
             cwd,
             env: { ...process.env, NO_COLOR: '1', VITEST: 'true' },
             stdio: 'pipe',
         });
         let output = '';
         let index = 0;
-
         const timeout = setTimeout(() => {
             child.kill();
-            reject(new Error(`Wizard timed out at step ${index}: ${output}`));
+            reject(new Error(`Setup timed out at step ${index}: ${output}`));
         }, 3_000);
 
         child.stdout.on('data', (chunk: Buffer) => {
@@ -107,6 +76,7 @@ function wizard(cwd: string, binary: string, args: string[], steps: [string, str
             if (step && output.includes(step[0])) {
                 index++;
                 child.stdin.write(step[1]);
+                if (index === steps.length) child.stdin.end();
             }
         });
         child.stderr.on('data', (chunk: Buffer) => { output += chunk.toString(); });
@@ -114,210 +84,109 @@ function wizard(cwd: string, binary: string, args: string[], steps: [string, str
         child.on('close', (code) => {
             clearTimeout(timeout);
             if (code === 0 && index === steps.length) resolve(output);
-            else reject(new Error(`Wizard exited ${code} at step ${index}: ${output}`));
+            else reject(new Error(`CLI exited ${code} at step ${index}: ${output}`));
         });
     });
 }
 
 afterEach(async () => {
-    await Promise.all(directories.splice(0).map((cwd) => rm(cwd, { recursive: true, force: true })));
+    await Promise.all(directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })));
 });
 
-describe('shipped CLI (run build before these tests)', () => {
-    it('creates a session from the installed npm archive', async () => {
-        const { cwd, run } = await packedFixture();
-
-        await run('--kind', 'bug', '--codebase', 'existing', '--timebox', '45m');
-
-        const session = await readFile(path.join(cwd, '.ai-interview-companion', 'SESSION.md'), 'utf8');
-        expect(session).toContain('kind: bug');
-        expect(session).toContain('timebox: 45m');
-    });
-
-    it('shows help without dependencies, source files, or writes to the exercise', async () => {
+describe('shipped CLI', () => {
+    it('shows help and version without writing to the exercise', async () => {
         const { cwd, run } = await fixture();
-        const { stdout } = await run('--help');
+        const { stdout: help } = await run('--help');
+        const { stdout: version } = await run('--version');
 
-        expect(stdout).toContain('--reset-session');
-        expect(stdout).toContain('--kind');
-        expect(stdout).toContain('ai-interview-companion');
-        expect(stdout).not.toContain('--yes');
-        expect(stdout).toContain('WHAT IT SETS UP');
-        expect(stdout).not.toContain('WHAT IT ENVIRONMENT SETS UP');
-        expect(stdout).toContain('does not start any interview countdown.');
+        expect(help).toContain('--kind');
+        expect(help).toContain('--timebox');
+        expect(help).not.toContain('--codebase');
+        expect(help).not.toContain('--reset-session');
+        expect(version).toContain('ai-interview-companion v');
         expect(await readdir(cwd)).toEqual([]);
     });
 
-    it('resumes an existing session and prints activation instructions without a wizard', async () => {
+    it('asks only for kind and timebox and prints both in its prompt', async () => {
+        const { cwd, binary } = await fixture();
+        const output = await wizard(cwd, binary, [
+            ['Exercise kind?', '\r'],
+            ['Time budget?', '1h 30m\r'],
+        ]);
+
+        expect(output).toContain('Exercise kind?');
+        expect(output).toContain('Time budget?');
+        expect(output).not.toContain('Repository?');
+        expect(output).not.toContain('Exercise context?');
+        expect(output).toContain('Exercise: feature · 90m');
+        expect(output).toContain('Time budget: 90m');
+        expect(await readdir(cwd)).toEqual([]);
+    });
+
+    it('does not write on cancellation', async () => {
+        const { cwd, binary } = await fixture();
+        spawnSync('git', ['init', '-q'], { cwd });
+        const exclude = path.join(cwd, '.git', 'info', 'exclude');
+        const before = await readFile(exclude, 'utf8');
+
+        const output = await wizard(cwd, binary, [
+            ['Exercise kind?', '\r'],
+            ['Time budget?', '\u0003'],
+        ]);
+
+        expect(output).toContain('Setup cancelled. No changes were made.');
+        expect(await readFile(exclude, 'utf8')).toBe(before);
+        expect(await readdir(cwd)).toEqual(['.git']);
+    });
+
+    it('creates a session from the installed npm package', async () => {
+        const { cwd, run } = await packedFixture();
+        spawnSync('git', ['init', '-q'], { cwd });
+
+        const { stdout } = await run('--kind', 'bug', '--timebox', '45m');
+        const session = await readFile(path.join(cwd, '.ai-interview-companion', 'SESSION.md'), 'utf8');
+
+        expect(session).toContain('kind: bug');
+        expect(session).toContain('timebox: 45m');
+        expect(stdout).toContain('Exercise: bug · 45m');
+        expect(stdout).toContain('.ai-interview-companion/SESSION.md');
+        expect(spawnSync('git', ['status', '--porcelain'], { cwd, encoding: 'utf8' }).stdout).toBe('');
+    });
+
+    it('reuses safe saved settings and preserves the session on rerun', async () => {
         const { cwd, run } = await fixture();
-        const sessionDir = path.join(cwd, '.ai-interview-companion');
-
-        await mkdir(sessionDir);
-
-        const notes = '# Session\n\n## Ask\nkind: review\ntimebox: 20m\n\n## Constraints\n- Read-only\n';
-
-        await writeFile(path.join(sessionDir, 'SESSION.md'), notes);
-        await writeFile(path.join(cwd, 'AGENTS.md'), '# Company instructions');
+        spawnSync('git', ['init', '-q'], { cwd });
+        await run('--kind', 'review', '--timebox', '30m');
+        const file = path.join(cwd, '.ai-interview-companion', 'SESSION.md');
+        const notes = `${await readFile(file, 'utf8')}\n## Constraints\n- Keep these notes\n`;
+        await writeFile(file, notes);
 
         const { stdout } = await run();
 
-        expect(stdout).toContain('SESSION REFRESHED');
-        expect(stdout).toContain('COPY THIS PROMPT INTO YOUR AI AGENT');
-        expect(stdout).not.toContain('COPIED — ALSO PASTE');
-        expect(stdout).toContain('.ai-interview-companion/PLAYBOOK.md');
-        expect(stdout).toContain('.ai-interview-companion/EVAL.md');
-        expect(stdout).not.toContain('    Read .ai-interview-companion/AGENTS.md');
-        expect(stdout).toMatch(/SUCCESS: Ready for activation|Clipboard unavailable/);
-        expect(await readFile(path.join(sessionDir, 'SESSION.md'), 'utf8')).toBe(notes);
-        expect(await readFile(path.join(cwd, 'AGENTS.md'), 'utf8')).toBe('# Company instructions');
-        expect(await readFile(path.join(sessionDir, 'PLAYBOOK.md'), 'utf8')).toContain('Choose the exercise route');
-        expect(await readFile(path.join(sessionDir, 'LOOPS.md'), 'utf8')).toContain('Loops and Backoff');
+        expect(stdout).toContain('Exercise: review · 30m');
+        expect(stdout).toContain('.ai-interview-companion/SESSION.md');
+        expect(await readFile(file, 'utf8')).toBe(notes);
     });
 
-    it('refuses setup flags over an existing session without --reset-session', async () => {
+    it('still prints the selected settings when Git cannot hide the session', async () => {
         const { cwd, run } = await fixture();
-        const sessionDir = path.join(cwd, '.ai-interview-companion');
+        spawnSync('git', ['init', '-q'], { cwd });
+        await writeFile(path.join(cwd, '.gitignore'), '.ai-interview-companion/\n!.ai-interview-companion/\n');
 
-        await mkdir(sessionDir);
-        await writeFile(path.join(sessionDir, 'SESSION.md'), '# Session\nkind: review\n');
+        const { stdout } = await run('--kind', 'design', '--timebox', '20m');
 
-        await expect(run('--kind', 'bug', '--codebase', 'existing', '--timebox', '45m')).rejects.toMatchObject({
-            code: 1,
-            stderr: expect.stringContaining('--reset-session'),
-        });
-
-        expect(await readFile(path.join(sessionDir, 'SESSION.md'), 'utf8')).toBe('# Session\nkind: review\n');
+        expect(stdout).toContain('Exercise: design · 20m');
+        expect(stdout).toContain('Session notes will stay in this conversation');
+        expect(stdout).not.toContain('.ai-interview-companion/SESSION.md');
+        await expect(readdir(path.join(cwd, '.ai-interview-companion'))).rejects.toMatchObject({ code: 'ENOENT' });
     });
 
-    it('rejects an unknown option rather than unexpectedly launching setup', async () => {
+    it('does not start an unconfigured setup without a terminal', async () => {
         const { cwd, run } = await fixture();
-
-        await expect(run('--reset')).rejects.toMatchObject({ code: 1, stderr: expect.stringContaining('Unknown argument: --reset') });
-
-        expect(await readdir(cwd)).toEqual([]);
-    });
-
-    it('rejects partial setup flags instead of ignoring them', async () => {
-        const { cwd, run } = await fixture();
-
-        await expect(run('--kind', 'bug')).rejects.toMatchObject({
-            code: 1,
-            stderr: expect.stringContaining('Pass all three setup flags'),
-        });
-
-        expect(await readdir(cwd)).toEqual([]);
-    });
-
-    it('exits with an error when setup needs a wizard and stdin is not a terminal', async () => {
-        const { cwd, run } = await fixture();
-
         await expect(run()).rejects.toMatchObject({
             code: 1,
-            stderr: expect.stringContaining('No terminal detected'),
+            stderr: expect.stringContaining('Pass --kind and --timebox'),
         });
-
         expect(await readdir(cwd)).toEqual([]);
-    });
-
-    it('completes non-interactive setup from flags', async () => {
-        const { cwd, run } = await fixture();
-
-        const { stdout } = await run('--kind', 'bug', '--codebase', 'greenfield', '--timebox', '90m');
-
-        const session = await readFile(path.join(cwd, '.ai-interview-companion', 'SESSION.md'), 'utf8');
-
-        expect(session).toContain('kind: bug');
-        expect(session).toContain('codebase: greenfield');
-        expect(session).toContain('timebox: 90m');
-        expect(session).toContain('Ask for the exercise and acceptance criteria');
-        expect(stdout).toMatch(/SUCCESS: Ready for activation|Clipboard unavailable/);
-        expect(await readFile(path.join(cwd, '.ai-interview-companion', 'EVAL.md'), 'utf8')).toContain('Interview companion eval');
-        await expect(readFile(path.join(cwd, '.ai-interview-companion', 'workflows', 'greenfield.md')))
-            .rejects.toMatchObject({ code: 'ENOENT' });
-        await expect(readFile(path.join(cwd, '.ai-interview-companion', 'prompts', 'review.md')))
-            .rejects.toMatchObject({ code: 'ENOENT' });
-    });
-
-    it('completes fresh setup with the chosen kind, normalized time and optional context', async () => {
-        const { cwd, binary } = await fixture();
-
-        const output = await wizard(cwd, binary, [], [
-            ['What kind of repository are you starting from?', '\r'],
-            ['What are you being asked to do?', '\u001b[B\r'],
-            ['Time budget?', '1h 30m\r'],
-            ['Exercise context?', 'Fix duplicate orders\r'],
-        ]);
-
-        const session = await readFile(path.join(cwd, '.ai-interview-companion', 'SESSION.md'), 'utf8');
-
-        expect(session).toContain('kind: bug');
-        expect(session).toContain('codebase: greenfield');
-        expect(session).toContain('timebox: 90m');
-        expect(session).toContain('Fix duplicate orders');
-        expect(output).toMatch(/SUCCESS: Ready for activation|Clipboard unavailable/);
-    });
-
-    it('suggests an existing project from its manifest but lets the candidate override it', async () => {
-        const { cwd, binary } = await fixture();
-
-        await writeFile(path.join(cwd, 'package.json'), '{}');
-
-        const output = await wizard(cwd, binary, [], [
-            ['What kind of repository are you starting from?', '\u001b[B\r'],
-            ['What are you being asked to do?', '\r'],
-            ['Time budget?', '\r'],
-            ['Exercise context?', '\r'],
-        ]);
-
-        const session = await readFile(path.join(cwd, '.ai-interview-companion', 'SESSION.md'), 'utf8');
-
-        expect(output).toContain('What kind of repository are you starting from?');
-        expect(output).toContain('Inferred from environment:');
-        expect(output).toContain('found project file package.json');
-        expect(output).toContain('What are you being asked to do?');
-        expect(session).toContain('codebase: greenfield');
-        expect(session).toContain(
-            'Codebase suggestion: existing (found project file package.json); candidate selected greenfield.',
-        );
-    });
-
-    it('keeps existing notes and files intact when reset is cancelled at the last prompt', async () => {
-        const { cwd, binary } = await fixture();
-        const sessionDir = path.join(cwd, '.ai-interview-companion');
-
-        await mkdir(sessionDir);
-
-        const notes = '# Session\n\n## Constraints\n- Keep this note\n';
-
-        await writeFile(path.join(sessionDir, 'SESSION.md'), notes);
-
-        const output = await wizard(cwd, binary, ['--reset-session'], [
-            ['What kind of repository are you starting from?', '\r'],
-            ['What are you being asked to do?', '\r'],
-            ['Time budget?', '\r'],
-            ['Exercise context?', '\u0003'],
-        ]);
-
-        expect(output).toContain('Setup canceled. Nothing was written to disk.');
-        expect(await readFile(path.join(sessionDir, 'SESSION.md'), 'utf8')).toBe(notes);
-        expect(await readdir(sessionDir)).toEqual(['SESSION.md']);
-        expect(await readdir(cwd)).toEqual(['.ai-interview-companion']);
-    });
-
-    it('accepts the displayed duration default and an omitted optional brief', async () => {
-        const { cwd, binary } = await fixture();
-
-        await wizard(cwd, binary, [], [
-            ['What kind of repository are you starting from?', '\r'],
-            ['What are you being asked to do?', '\r'],
-            ['Time budget?', '\r'],
-            ['Exercise context?', '\r'],
-        ]);
-
-        const session = await readFile(path.join(cwd, '.ai-interview-companion', 'SESSION.md'), 'utf8');
-
-        expect(session).toContain('timebox: 45m');
-        expect(session).toContain('Ask for the exercise and acceptance criteria');
-        expect(session).not.toContain('undefined');
     });
 });

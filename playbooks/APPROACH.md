@@ -2,7 +2,7 @@
 
 Interview Companion is a lightweight harness for AI-assisted coding interviews.
 
-It sits between the interview exercise and the coding agent you already use. It prepares the relevant context, guidance, and session state so the agent can work with the constraints of a time-boxed interview without taking control of the process.
+It sits between the interview exercise and the coding agent you already use. It gives the agent the exercise kind and time budget, plus a short prompt for working within those constraints without taking control of the process.
 
 ## The model
 
@@ -19,10 +19,10 @@ Candidate
       ▼
 Interview Companion
       │
-      ├── exercise route
-      ├── engineering playbook
-      ├── session state
-      └── activation context
+      ├── exercise kind
+      ├── time budget
+      ├── focused prompt
+      └── optional session notes
       │
       ▼
 Existing coding agent
@@ -41,11 +41,11 @@ The companion does not replace the agent. It gives the agent a clearer operating
 
 ### Context
 
-The CLI prepares a small, self-contained set of Markdown files under `.ai-interview-companion/`.
+The CLI asks for the exercise kind and time budget, then prints a self-contained prompt for the agent.
 
-This includes the engineering playbook, `EVAL.md` self-check, safety and loop references, stack-skill guidance, the selected exercise context, and session state. Optional workflows and prompts remain in the source repo and delivery skill; the CLI does not copy them into the exercise directory.
+When Git can safely ignore it, the CLI also creates one `.ai-interview-companion/SESSION.md` file with the selected settings and room for notes. It does not install the engineering playbook, evaluation checklist, or stack-skill guidance into the exercise.
 
-Installing files is not the same as loading them. `EVAL.md` is a self-check for the agent, not a gate the CLI runs.
+The printed prompt is meant to be pasted into the agent. The CLI cannot make the agent follow it.
 
 ### Process
 
@@ -60,11 +60,11 @@ The process emphasizes scope, risk, evidence, validation, and handoff rather tha
 
 ### State
 
-`SESSION.md` gives the companion a place to remember decisions made during the interview.
+When saved, `SESSION.md` gives the agent a place to remember decisions made during the interview.
 
 It can record:
 
-- the selected exercise and codebase type
+- the selected exercise kind
 - the time budget and time updates
 - important constraints
 - reversals and decisions
@@ -127,7 +127,7 @@ For example, a feature and a bug should not follow exactly the same route. The c
 
 A **stack skill** adds technology-specific knowledge when it is actually needed. The companion ships none. `playbooks/skills/README.md` is the contract for those.
 
-The optional **delivery skill** (`skills/ai-interview-companion/`) is a second way to load this harness in agents that support skills. It does not replace the CLI, and it is not a stack skill.
+The optional **delivery skill** (`skills/ai-interview-companion/`) loads the full playbooks in agents that support skills. It is separate from the short CLI prompt, and it is not a stack skill.
 
 A skill can refine how the agent loads or implements; it does not redefine the shared engineering process.
 

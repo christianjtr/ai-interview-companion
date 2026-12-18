@@ -1,6 +1,6 @@
 # Time-Boxed Strategy
 
-Optional preparation before the interview. The installed [PLAYBOOK.md](engineering/PLAYBOOK.md) contains the exercise routes, adaptable budget, and first-response guidance needed during the session. This document explains the judgment behind them.
+Optional preparation before the interview. The CLI prompt carries the selected kind and time budget. The [PLAYBOOK.md](engineering/PLAYBOOK.md) contains fuller exercise routes and adaptable budget guidance for agents that load the optional skill.
 
 ## Agree on success
 

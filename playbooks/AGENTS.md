@@ -10,7 +10,7 @@ The playbook is `.ai-interview-companion/PLAYBOOK.md` if present, or the path gi
 
 Before sending a response, check [EVAL.md](engineering/EVAL.md). If a check fails, fix the reply. Do not print the checklist or a score.
 
-If `SESSION.md` exists, update the matching section after the ask changes, a new constraint, a reversal, or deferred work (overwrite Ask; one bullet on Constraints, Reversals, or Deferred). Preserve Setup when updating Ask. Update Setup if the candidate changes kind, codebase, or total budget; update Clock when they report time remaining. Do not create `SESSION.md` or its directory when absent. Do not announce writes or log phase transitions. That file is exercise scratch. Work only in this repository, do not overwrite the exercise `AGENTS.md`, and do not edit other companion files. Later references to the playbook mean that file.
+If `SESSION.md` exists, update the matching section after the ask changes, a new constraint, a reversal, or deferred work (overwrite Ask; one bullet on Constraints, Reversals, or Deferred). Preserve Setup when updating Ask. Update Setup if the candidate changes kind or total budget; update Clock when they report time remaining. Do not create `SESSION.md` or its directory when absent. Do not announce writes or log phase transitions. That file is exercise scratch. Work only in this repository, do not overwrite the exercise `AGENTS.md`, and do not edit other companion files. Later references to the playbook mean that file.
 
 `SESSION.md` is plain text and is read by the configured agent. Do not store credentials or confidential interview material unless you are allowed to share it.
 
