@@ -4,22 +4,22 @@ Use the CLI only when the interview permits AI assistance. It asks for the exerc
 
 ## Install and run
 
-With Node.js 22+ and npm:
-
-```bash
-npx ai-interview-companion
-```
-
-Until the first npm release, install directly from GitHub (requires Git):
+Node.js 22+, npm, and Git are required for the current GitHub install:
 
 ```bash
 npx github:christianjtr/ai-interview-companion
 ```
 
-The CLI asks for kind (`feature`, `bug`, `review`, or `design`) and time budget. Non-interactive use:
+After the package is published to npm, use:
 
 ```bash
-npx ai-interview-companion --kind bug --timebox 45m
+npx ai-interview-companion
+```
+
+The CLI asks for kind (`feature`, `bug`, `review`, or `design`) and time budget. Before the npm package is published, non-interactive use:
+
+```bash
+npx github:christianjtr/ai-interview-companion --kind bug --timebox 45m
 ```
 
 Paste the printed prompt into your agent. It includes the selected kind and budget, reminds the agent that setup did not start the timer, and asks it to get the actual task and acceptance criteria before proposing work.
@@ -41,4 +41,4 @@ Sessions from older versions in `.interview-companion/` are not imported. Copy a
 
 ## Optional skill
 
-Agents that load skills can use [`skills/ai-interview-companion/`](../skills/ai-interview-companion/SKILL.md) and its sibling playbooks. This is optional; the CLI prompt stands on its own.
+Agents that load skills can use the [optional delivery skill](https://github.com/christianjtr/ai-interview-companion/blob/main/skills/ai-interview-companion/SKILL.md) and its sibling playbooks. This is optional; the CLI prompt stands on its own.
