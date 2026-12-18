@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { execFile, spawn, spawnSync } from 'node:child_process';
-import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -102,6 +102,7 @@ describe('shipped CLI', () => {
 
         expect(help).toContain('--kind');
         expect(help).toContain('--timebox');
+        expect(help).toContain('--practice');
         expect(help).not.toContain('--codebase');
         expect(help).not.toContain('--reset-session');
         expect(version).toContain('ai-interview-companion v');
@@ -194,6 +195,64 @@ describe('shipped CLI', () => {
         expect(stderr).toContain('Session notes will stay in this conversation');
         expect(stdout).not.toContain('.ai-interview-companion/SESSION.md');
         await expect(readdir(path.join(cwd, '.ai-interview-companion'))).rejects.toMatchObject({ code: 'ENOENT' });
+    });
+
+    it('prints a practice prompt without reading or writing a session', async () => {
+        const { cwd, run } = await fixture();
+        spawnSync('git', ['init', '-q'], { cwd });
+        const exclude = path.join(cwd, '.git', 'info', 'exclude');
+        const before = await readFile(exclude, 'utf8');
+        const practice = path.join(await realpath(cwd), 'practice');
+
+        const { stdout, stderr } = await run('--practice', '--kind', 'bug', '--timebox', '30m');
+
+        expect(stdout).toMatch(/^Practice mode/);
+        expect(stdout).toContain('Exercise: bug. Time budget: 30m.');
+        expect(stdout).toContain('describe only the user-visible symptom');
+        expect(stdout).toContain(JSON.stringify(practice));
+        expect(stdout).not.toContain('SESSION.md');
+        expect(stderr).toContain('Practice: bug · 30m');
+        expect(stderr).toContain(`Created practice folder: ${practice}`);
+        expect(stderr).toContain('run this CLI again with --kind bug --timebox 30m');
+        expect(await readFile(exclude, 'utf8')).toBe(before);
+        expect((await readdir(cwd)).sort()).toEqual(['.git', 'practice']);
+        expect(await readdir(practice)).toEqual([]);
+    });
+
+    it('does not reuse an existing practice folder', async () => {
+        const { cwd, run } = await fixture();
+        const practice = path.join(cwd, 'practice');
+        await mkdir(practice);
+        await writeFile(path.join(practice, 'keep.txt'), 'keep');
+
+        await expect(run('--practice', '--kind', 'bug', '--timebox', '30m')).rejects.toMatchObject({
+            code: 1,
+            stderr: expect.stringContaining('Practice folder already exists'),
+        });
+        expect(await readFile(path.join(practice, 'keep.txt'), 'utf8')).toBe('keep');
+        expect((await readdir(cwd)).sort()).toEqual(['practice']);
+    });
+
+    it('does not create a practice folder without non-interactive settings', async () => {
+        const { cwd, run } = await fixture();
+
+        await expect(run('--practice')).rejects.toMatchObject({
+            code: 1,
+            stderr: expect.stringContaining('Pass --kind and --timebox'),
+        });
+        expect(await readdir(cwd)).toEqual([]);
+    });
+
+    it('uses a scenario instead of code and test commands for design practice', async () => {
+        const { cwd, run } = await fixture();
+
+        const { stdout } = await run('--practice', '--kind', 'design', '--timebox', '20m');
+
+        expect(stdout).toContain('Do not create code or tests');
+        expect(stdout).toContain('scenario walkthrough and failure case');
+        expect(stdout).not.toContain('standard library');
+        expect(stdout).not.toContain('command that runs the checks');
+        expect(await readdir(path.join(cwd, 'practice'))).toEqual([]);
     });
 
     it('does not start an unconfigured setup without a terminal', async () => {

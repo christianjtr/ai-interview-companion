@@ -11,6 +11,10 @@ describe('CLI options', () => {
         });
     });
 
+    it('accepts the practice option', () => {
+        expect(parseArgs(['--practice'])).toEqual({ help: false, version: false, practice: true });
+    });
+
     it('keeps help and version options', () => {
         expect(parseArgs(['--help', '--version'])).toEqual({
             help: true,

@@ -5,8 +5,10 @@ import {
     select,
     text,
 } from '@clack/prompts';
+import { mkdir } from 'node:fs/promises';
+import path from 'node:path';
 import type { CliFlags } from './args';
-import { activationPrompt, type Kind } from './activation-prompt';
+import { activationPrompt, practicePrompt, type Kind } from './activation-prompt';
 import { parseTimebox } from './timebox';
 import { prepare, readSafeSession } from './prepare';
 
@@ -58,10 +60,13 @@ function savedSettings(session: string | undefined): { kind?: Kind; timebox?: st
 
 export async function runSetup(cwd: string, flags: CliFlags): Promise<void> {
     let existing: string | undefined;
-    try {
-        existing = await readSafeSession(cwd);
-    } catch {
-        // Continue with the prompt when saved notes cannot be read safely.
+    // Practice ignores saved settings and writes nothing; the exercise does not exist yet.
+    if (!flags.practice) {
+        try {
+            existing = await readSafeSession(cwd);
+        } catch {
+            // Continue with the prompt when saved notes cannot be read safely.
+        }
     }
 
     const saved = savedSettings(existing);
@@ -72,6 +77,30 @@ export async function runSetup(cwd: string, flags: CliFlags): Promise<void> {
 
     const kind = flags.kind ?? saved.kind ?? requireAnswer(await askKind());
     const timebox = flags.timebox ?? saved.timebox ?? await askTimebox();
+
+    if (flags.practice) {
+        const practiceDirectory = path.resolve(cwd, 'practice');
+        try {
+            await mkdir(practiceDirectory);
+        } catch (error) {
+            if (error instanceof Error && 'code' in error && error.code === 'EEXIST') {
+                throw new Error(`Practice folder already exists: ${practiceDirectory}`);
+            }
+            throw error;
+        }
+
+        console.error(`\nPractice: ${kind} · ${timebox}`);
+        console.error(`Created practice folder: ${practiceDirectory}`);
+        console.error('Open it in your coding agent workspace before pasting the prompt.');
+        console.error('\nPaste this prompt into your coding agent:\n');
+        console.log(practicePrompt(kind, timebox, practiceDirectory));
+        console.error('\nWhen EXERCISE.md is ready:\n'
+            + `  1. Open a new agent session in that folder and run this CLI again with --kind ${kind} --timebox ${timebox}.\n`
+            + '  2. Solve the exercise with the printed prompt, as in a real interview.\n'
+            + '  3. Come back to this practice session and paste:\n'
+            + '     "Time is up. Review my solution against EXERCISE.md and what you planted."');
+        return;
+    }
 
     let hasSession = existing !== undefined;
     if (!hasSession) {
