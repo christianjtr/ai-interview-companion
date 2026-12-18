@@ -120,6 +120,7 @@ describe('shipped CLI', () => {
         expect(output).not.toContain('Exercise context?');
         expect(output).toContain('Exercise: feature · 90m');
         expect(output).toContain('Time budget: 90m');
+        expect(output).toContain('During the interview, you can paste:');
         expect(await readdir(cwd)).toEqual([]);
     });
 
@@ -143,13 +144,25 @@ describe('shipped CLI', () => {
         const { cwd, run } = await packedFixture();
         spawnSync('git', ['init', '-q'], { cwd });
 
-        const { stdout } = await run('--kind', 'bug', '--timebox', '45m');
+        const { stdout, stderr } = await run('--kind', 'bug', '--timebox', '45m');
         const session = await readFile(path.join(cwd, '.ai-interview-companion', 'SESSION.md'), 'utf8');
 
         expect(session).toContain('kind: bug');
         expect(session).toContain('timebox: 45m');
-        expect(stdout).toContain('Exercise: bug · 45m');
+        expect(stdout).toMatch(/^Use AI only/);
+        expect(stdout).toContain('Exercise: bug. Time budget: 45m');
+        expect(stdout).toContain('Keep the first response short.');
+        expect(stdout).toContain('Close with what changed, what you verified, remaining limits, and the next step.');
+        expect(stdout).not.toContain('Exercise: bug · 45m');
+        expect(stdout).not.toContain('During the interview, you can paste:');
+        expect(stderr).not.toContain('Use AI only');
+        expect(stderr).toContain('Exercise: bug · 45m');
         expect(stdout).toContain('.ai-interview-companion/SESSION.md');
+        expect(stderr).toContain('Session notes are available at .ai-interview-companion/SESSION.md.');
+        expect(stderr).toContain('Paste this prompt into your coding agent:');
+        expect(stderr).toContain('During the interview, you can paste:');
+        expect(stderr).toContain('"20 minutes left; reserve 5 for the walkthrough."');
+        expect(stderr).toContain('"Time to wrap up: what changed, what you verified, limits, next step."');
         expect(spawnSync('git', ['status', '--porcelain'], { cwd, encoding: 'utf8' }).stdout).toBe('');
     });
 
@@ -161,9 +174,10 @@ describe('shipped CLI', () => {
         const notes = `${await readFile(file, 'utf8')}\n## Constraints\n- Keep these notes\n`;
         await writeFile(file, notes);
 
-        const { stdout } = await run();
+        const { stdout, stderr } = await run();
 
-        expect(stdout).toContain('Exercise: review · 30m');
+        expect(stderr).toContain('Exercise: review · 30m');
+        expect(stderr).toContain('Session notes are available at .ai-interview-companion/SESSION.md.');
         expect(stdout).toContain('.ai-interview-companion/SESSION.md');
         expect(await readFile(file, 'utf8')).toBe(notes);
     });
@@ -173,10 +187,10 @@ describe('shipped CLI', () => {
         spawnSync('git', ['init', '-q'], { cwd });
         await writeFile(path.join(cwd, '.gitignore'), '.ai-interview-companion/\n!.ai-interview-companion/\n');
 
-        const { stdout } = await run('--kind', 'design', '--timebox', '20m');
+        const { stdout, stderr } = await run('--kind', 'design', '--timebox', '20m');
 
-        expect(stdout).toContain('Exercise: design · 20m');
-        expect(stdout).toContain('Session notes will stay in this conversation');
+        expect(stderr).toContain('Exercise: design · 20m');
+        expect(stderr).toContain('Session notes will stay in this conversation');
         expect(stdout).not.toContain('.ai-interview-companion/SESSION.md');
         await expect(readdir(path.join(cwd, '.ai-interview-companion'))).rejects.toMatchObject({ code: 'ENOENT' });
     });
