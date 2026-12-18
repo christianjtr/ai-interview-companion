@@ -4,7 +4,7 @@
 
 A lightweight companion for time-boxed coding interviews where AI assistance is allowed. **Use it only where the interview permits AI.**
 
-It installs Markdown guidance and prints a prompt for the coding agent you already use. It does not run the interview, start a timer, or make the agent follow the playbook. You lead; the agent accelerates.
+It asks for the exercise kind and time budget, then prints a focused prompt for the coding agent you already use. It does not run the interview, start a timer, or make the agent follow the prompt. You lead; the agent accelerates.
 
 For the thinking behind this approach, see [Approach](playbooks/APPROACH.md).
 
@@ -24,26 +24,21 @@ npx github:christianjtr/ai-interview-companion
 
 That source install builds the CLI and installs build dependencies during installation. The published package includes the CI-built CLI and does not build on the candidate's machine.
 
-Answer three questions, then optionally add context:
+Choose the exercise kind and time budget:
 
 ```text
-Repository?       Existing codebase / Greenfield
-Exercise?         Feature / Bug / Review / Design
+Exercise kind?    Feature / Bug / Review / Design
 Time budget?      45m  (also accepts 90 or 1h 30m)
-Exercise context? Optional — saved as plain text for your agent; no secrets or private material unless allowed
 ```
 
-These are independent choices: **repository** describes what you are starting from; **exercise** describes what you are asked to do. Any combination is possible.
+**Paste the prompt into your coding agent.** It includes the kind and time budget. The agent asks for the actual task and acceptance criteria if they are missing.
 
-**Paste the activation prompt into your coding agent.** The CLI tries to copy it; if that fails, copy from the terminal. Files on disk are not the same as the agent loading them. Check that the reply names kind, codebase, budget, and `.ai-interview-companion/PLAYBOOK.md`. `EVAL.md` is a self-check the agent is asked to run; nothing enforces it.
-
-If your agent can load skills, install [`skills/ai-interview-companion/`](skills/ai-interview-companion/SKILL.md) so `SKILL.md` and its sibling `playbooks/` stay together. That is a delivery adapter, not a stack skill, and it does not replace the CLI. Non-interactive setup: `--kind` `--codebase` `--timebox`.
+For non-interactive setup, pass `--kind` and `--timebox`. If your agent can load skills, you can also install [`skills/ai-interview-companion/`](skills/ai-interview-companion/SKILL.md) with its sibling `playbooks/`; it is an optional delivery format.
 
 For a feature exercise, a useful first response might look like:
 
 ```text
-Feature · existing codebase · 45 minutes
-Loaded .ai-interview-companion/PLAYBOOK.md.
+Feature · 45 minutes
 
 Outcome: one working checkout flow using the existing API.
 Main uncertainty: retrying a request could create a duplicate order.
@@ -51,7 +46,7 @@ First proof: send the same request twice and confirm one order exists.
 Handoff: shall we reserve 5 minutes to demonstrate and explain it?
 ```
 
-That is an example, not a generated prediction. Saved context is only a hint; the interviewer's task and acceptance criteria take precedence. You can give the actual task after setup.
+That is an example, not a generated prediction. The interviewer's task and acceptance criteria take precedence.
 
 ## What changes during the interview?
 
@@ -77,18 +72,10 @@ The interviewer's requirements come first. Complete the full task when feasible;
 ## Lightweight setup, persistent session notes
 
 - Uses your existing agent and model; no additional AI service or account.
-- Installs self-contained Markdown guidance under `.ai-interview-companion/`.
-- Preserves the exercise's `AGENTS.md`; creates a small pointer only if it is missing.
-- Keeps the task, settings, time updates, constraints, reversals, and deferred work in `SESSION.md`.
-- Rerunning setup preserves those notes and refreshes guidance. To deliberately start over:
-
-```bash
-npx github:christianjtr/ai-interview-companion --reset-session
-```
-
-The wizard replaces session notes only after you finish the new-session questions. Cancel to keep them.
-
-In a git checkout, the CLI adds `.ai-interview-companion/` and its generated root `AGENTS.md` pointer to `.git/info/exclude` so they do not show up in `git status`. If there is no Git repository but a `.gitignore` exists, it appends there instead. Inspect Git changes before handing in the exercise. See [setup, no-write mode, and cleanup](playbooks/DEPLOY.md).
+- Saves kind, time budget, and optional session notes in `.ai-interview-companion/SESSION.md` when Git can keep the file out of the exercise.
+- Rerunning setup reuses saved settings and never replaces existing notes. `--kind` and `--timebox` override settings for that prompt only; edit the session file to save different defaults.
+- If the session cannot be safely ignored, the CLI still prints a prompt with the selected settings and asks the agent to keep notes in the conversation.
+- In a Git checkout, the CLI adds `.ai-interview-companion/` to `.git/info/exclude` and verifies the session is ignored and untracked. Outside Git, it prints the prompt without creating files.
 
 Sessions created by versions before the rename remain in `.interview-companion/` and are not imported. Copy any notes you still need into the new session.
 

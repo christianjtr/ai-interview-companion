@@ -24,7 +24,7 @@ A new file has to answer all of this:
 | [strategies/tracer-bullet.md](strategies/tracer-bullet.md) | feature × existing; design (named, not built) |
 | [strategies/reproduce-first.md](strategies/reproduce-first.md) | bug |
 
-[STRATEGY.md](../STRATEGY.md) is the preparation index. The installed playbook contains the first-move guidance needed during a session; the wizard does not copy this folder into the exercise.
+[STRATEGY.md](../STRATEGY.md) is the preparation index. The CLI prompt includes the first-move guidance for each kind; it does not copy this folder into the exercise.
 
 ## Validation
 

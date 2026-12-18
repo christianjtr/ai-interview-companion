@@ -2,11 +2,12 @@
 
 ## Setup
 
-{{setup}}
+kind: {{kind}}
+timebox: {{timebox}}
 
 ## Ask
 
-{{brief}}
+Not provided. Ask for the exercise and acceptance criteria before proposing a slice.
 
 ## Clock
 

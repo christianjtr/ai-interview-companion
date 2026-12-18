@@ -6,7 +6,7 @@ export function companionRoot(): string {
     let dir = path.dirname(fileURLToPath(import.meta.url));
 
     for (let i = 0; i < 8; i++) {
-        if (existsSync(path.join(dir, 'playbooks', 'engineering', 'PLAYBOOK.md'))) {
+        if (existsSync(path.join(dir, 'deploy', 'templates', 'SESSION.md'))) {
             return dir;
         }
 
@@ -17,5 +17,5 @@ export function companionRoot(): string {
         dir = parent;
     }
 
-    throw new Error('Could not find playbooks/engineering/PLAYBOOK.md. Run from the ai-interview-companion package.');
+    throw new Error('Could not find deploy/templates/SESSION.md. Run from the ai-interview-companion package.');
 }
