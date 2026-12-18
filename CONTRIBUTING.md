@@ -26,9 +26,9 @@ The first published version is a bootstrap; the first automated release must use
 When you change companion guidance, confirm this set is whole. Community briefs, the CLI, and the delivery skill under `skills/ai-interview-companion/` are not in this set.
 
 - root `README.md`
-- under `playbooks/`: `AGENTS.md`, `STRATEGY.md`, `DEPLOY.md`, `engineering/{PLAYBOOK,SAFETY,LOOPS,EVAL}.md`, `workflows/{greenfield,existing-codebase}.md`, `prompts/{explore,plan,implement,test,debug,review}.md`, `skills/README.md`
+- under `playbooks/`: `AGENTS.md`, `APPROACH.md`, `STRATEGY.md`, `DEPLOY.md`, `engineering/{PLAYBOOK,SAFETY,LOOPS,EVAL}.md`, `skills/README.md`
 
-That is 17 files. Check one link end to end: open a prompt, confirm the phase it cites exists in `playbooks/engineering/PLAYBOOK.md`. The playbook outranks every other file, and no file redefines a phase. Both checks are manual.
+That is 10 files. Check one link end to end: follow a link in a playbook file and confirm its referenced phase exists in `playbooks/engineering/PLAYBOOK.md`. The playbook outranks every other file, and no file redefines a phase. Both checks are manual.
 
 ## Ways to contribute
 

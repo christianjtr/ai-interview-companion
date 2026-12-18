@@ -14,14 +14,14 @@ If `SESSION.md` exists and Git ignores it without tracking it, update the matchi
 
 `SESSION.md` is plain text and is read by the configured agent. Do not store credentials or confidential interview material unless you are allowed to share it.
 
-Kind (feature, bug, review, or design) and the time budget are inputs the candidate states or saves during setup. Do not assume a feature or an eight-phase path. If either is missing, ask once and state any unresolved uncertainty. For older session files, preserve settings stored under Ask when updating the brief. Suggestions only — the candidate has the last word.
+Kind (feature, bug, review, or design) and the time budget are inputs the candidate states or saves during setup. Do not assume a feature or an eight-phase path. If either is missing, ask once and state any unresolved uncertainty. Suggestions only — the candidate has the last word.
 
 ## What is being evaluated
 
 Meet the stated acceptance criteria and be able to explain your work. The relative weight of completion, reasoning, and communication depends on the interview. Narration is not the goal; speak when a decision is hard to reverse, surprising, or a reversal.
 
 - State assumptions when you make them, not at the end.
-- Name the one serious alternative you rejected, and why — one, not a list.
+- Name one serious alternative and why, only when relevant.
 - If you change direction, say what changed your mind.
 
 ## Before coding

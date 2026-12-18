@@ -37,4 +37,4 @@ If it works and the checks pass, it is done. `Could improve` items are not part 
 
 The time budget is an explicit input, not an assumption. If a single failure has consumed about a quarter of the remaining budget, stop and record state. Budget the whole slice, not one fix.
 
-If the budget changes mid-exercise, re-scope before continuing. Say what you are dropping, and cut from the bottom of the priority list in phase `6. Validate` — never from correctness.
+If the budget changes mid-exercise, re-scope using the priorities in [PLAYBOOK.md](PLAYBOOK.md), under **Adapt the budget**. Say what you are dropping; never cut correctness.

@@ -69,7 +69,6 @@ It can record:
 - important constraints
 - reversals and decisions
 - deferred work
-- useful evidence
 
 This keeps session context available without requiring the candidate to reconstruct it after every interaction.
 
