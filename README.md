@@ -20,10 +20,10 @@ Open a terminal and move to your exercise repository's root folder (the folder c
 
 ```bash
 cd /path/to/your/exercise
-npx ai-interview-companion
+npx github:christianjtr/ai-interview-companion
 ```
 
-Replace `/path/to/your/exercise` with your repository's actual folder. Try the command at least a day before the interview to confirm your setup. The npm package includes the compiled CLI; a direct GitHub install (`npx github:christianjtr/ai-interview-companion`) requires an internet connection and builds the CLI on first use.
+Replace `/path/to/your/exercise` with your repository's actual folder. Try the command at least a day before the interview to confirm your setup. Until the npm package is published, the GitHub install requires an internet connection and builds the CLI on first use. After publication, use `npx ai-interview-companion`.
 
 The CLI asks for two things:
 
@@ -48,10 +48,46 @@ The time budget helps the agent limit the work. Setup does **not** start the int
 On macOS, copy only the prompt to your clipboard with:
 
 ```bash
-npx ai-interview-companion --kind bug --timebox 45m | pbcopy
+npx github:christianjtr/ai-interview-companion --kind bug --timebox 45m | pbcopy
 ```
 
-Use your platform's clipboard command instead of `pbcopy` on other systems.
+After the npm package is published, replace the GitHub package spec with `ai-interview-companion`. Use your platform's clipboard command instead of `pbcopy` on other systems.
+
+### Windows PowerShell
+
+```powershell
+npx github:christianjtr/ai-interview-companion --kind bug --timebox 45m | Set-Clipboard
+```
+
+Or use `clip.exe`:
+
+```powershell
+npx github:christianjtr/ai-interview-companion --kind bug --timebox 45m | clip.exe
+```
+
+### Linux
+
+Choose the command for your graphical session and installed clipboard utility:
+
+**Wayland** (`wl-copy`, from `wl-clipboard`):
+
+```bash
+npx github:christianjtr/ai-interview-companion --kind bug --timebox 45m | wl-copy
+```
+
+**X11** (`xclip`):
+
+```bash
+npx github:christianjtr/ai-interview-companion --kind bug --timebox 45m | xclip -selection clipboard
+```
+
+Alternatively, with `xsel`:
+
+```bash
+npx github:christianjtr/ai-interview-companion --kind bug --timebox 45m | xsel --clipboard --input
+```
+
+Linux clipboard commands depend on the session and which utility is installed. After npm publication, replace the GitHub package spec in these commands with `ai-interview-companion`.
 
 When setup finishes:
 
@@ -83,10 +119,10 @@ If Git cannot safely hide the file—or you are outside a Git checkout—the CLI
 For non-interactive use, pass both `--kind` and `--timebox`, for example:
 
 ```bash
-npx ai-interview-companion --kind bug --timebox 45m
+npx github:christianjtr/ai-interview-companion --kind bug --timebox 45m
 ```
 
-These options override saved settings for that run only. Edit `.ai-interview-companion/SESSION.md` to change saved defaults.
+Until npm publication, these options run the GitHub package and override saved settings for that run only. After publication, use `npx ai-interview-companion --kind bug --timebox 45m`. Edit `.ai-interview-companion/SESSION.md` to change saved defaults.
 
 ## Optional full playbooks
 

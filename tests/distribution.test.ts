@@ -8,6 +8,7 @@ import { companionRoot } from '../cli/src/companion-root';
 
 const exec = promisify(execFile);
 const directories: string[] = [];
+const ttyShim = path.join(companionRoot(), 'tests', 'fixtures', 'tty.cjs');
 
 async function fixture() {
     const root = await mkdtemp(path.join(tmpdir(), 'interview-distribution-'));
@@ -58,7 +59,7 @@ async function packedFixture() {
 
 function wizard(cwd: string, binary: string, steps: [string, string][]): Promise<string> {
     return new Promise((resolve, reject) => {
-        const child = spawn(process.execPath, [binary], {
+        const child = spawn(process.execPath, ['--require', ttyShim, binary], {
             cwd,
             env: { ...process.env, NO_COLOR: '1', VITEST: 'true' },
             stdio: 'pipe',
@@ -198,6 +199,17 @@ describe('shipped CLI', () => {
     it('does not start an unconfigured setup without a terminal', async () => {
         const { cwd, run } = await fixture();
         await expect(run()).rejects.toMatchObject({
+            code: 1,
+            stderr: expect.stringContaining('Pass --kind and --timebox'),
+        });
+        expect(await readdir(cwd)).toEqual([]);
+    });
+
+    it('still rejects non-interactive setup when VITEST is set', async () => {
+        const { cwd, binary } = await fixture();
+        const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: '1', VITEST: 'true' };
+
+        await expect(exec(process.execPath, [binary], { cwd, timeout: 10_000, env })).rejects.toMatchObject({
             code: 1,
             stderr: expect.stringContaining('Pass --kind and --timebox'),
         });
