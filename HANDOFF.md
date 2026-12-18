@@ -11,7 +11,7 @@
 ## Completed
 
 - The CLI sends only the activation prompt to stdout; its exercise heading, session notice, and paste-ready reminders go to stderr.
-- Package version is `0.1.0`; the package includes the built CLI at `dist/main.mjs`.
+- Repository package version is now `0.2.0`; `v0.1.0` remains the bootstrap baseline. The `v0.2.0` tag is Git-only: this step creates no GitHub Release and publishes nothing to npm. The package includes the built CLI at `dist/main.mjs`.
 - README's pre-release install and clipboard commands use the GitHub package until npm publication; skill-install locations cover OpenCode, Claude Code, and Codex.
 - Distribution tests pack and install the package locally, then check prompt output, stderr guidance, session handling, and that the exercise repo stays clean.
 - Pre-publish audit fixes are integrated: GitHub Actions are pinned by SHA, test tooling is updated, and non-interactive CLI behavior is independent of `VITEST`.
