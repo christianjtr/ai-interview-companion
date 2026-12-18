@@ -7,7 +7,7 @@ Choose a realistic scope, prove the risky part early, and leave time to explain 
 
 It does not run the interview, start a timer, or make the agent follow the prompt. You lead; the agent accelerates.
 
-![Optional practice: create a challenge and solve it in a fresh session, then choose the interview task and time, work with your coding agent, and explain the result.](assets/ai-interview-companion.jpeg)
+![A candidate's hands work at a computer showing code and passing tests, while two interviewers watch from a video-call panel.](assets/ai-interview-companion.jpeg)
 
 ## Quick start
 
