@@ -1,6 +1,6 @@
 ---
 name: ai-interview-companion
-description: Time-boxed AI-assisted coding interview harness. Use when the user is in a coding interview, sets kind (feature, bug, review, design), a time budget, or asks to load the interview companion playbook.
+description: Time-boxed AI-assisted coding interview companion. Use when the user is in a coding interview, sets kind (feature, bug, review, design), a time budget, or asks to load the interview companion playbook.
 ---
 
 # Interview companion

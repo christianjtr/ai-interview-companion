@@ -1,8 +1,8 @@
 # Approach
 
-Interview Companion is a lightweight harness for AI-assisted coding interviews.
+Interview Companion is a lightweight prompt-and-workflow companion for AI-assisted coding interviews.
 
-It sits between the interview exercise and the coding agent you already use. It gives the agent the exercise kind and time budget, plus a short prompt for working within those constraints without taking control of the process.
+It sits between the interview exercise and the coding agent you already use. It provides exercise context and a focused prompt without running or controlling the agent.
 
 ## The model
 
@@ -106,15 +106,13 @@ Implementation and evidence
 
 The agent may suggest a smaller slice, a first proof, a risk to investigate, or a useful validation step. The candidate remains responsible for accepting, challenging, changing, or rejecting those suggestions.
 
-## Harness, workflow, and skill
+## Companion, workflow, and skill
 
-These concepts have different roles.
+These concepts have different roles within Interview Companion.
 
-### Harness
+### Companion
 
-The **harness** is the overall environment around the agent: context, process, session state, activation, and repository preparation.
-
-That is what Interview Companion primarily is.
+The companion prepares a human-to-agent handoff: the CLI captures exercise context, prints a prompt, and may save session notes. The candidate chooses and runs the coding agent.
 
 ### Workflow
 
