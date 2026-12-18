@@ -82,10 +82,13 @@ export async function runSetup(cwd: string, flags: CliFlags): Promise<void> {
         }
     }
 
-    console.log(`\nExercise: ${kind} · ${timebox}`);
-    console.log(hasSession
+    console.error(`\nExercise: ${kind} · ${timebox}`);
+    console.error(hasSession
         ? 'Session notes are available at .ai-interview-companion/SESSION.md.'
         : 'Session notes will stay in this conversation; no session file was saved.');
-    console.log('\nPaste this prompt into your coding agent:\n');
+    console.error('\nPaste this prompt into your coding agent:\n');
     console.log(activationPrompt(kind, timebox, hasSession));
+    console.error('\nDuring the interview, you can paste:\n'
+        + '  "20 minutes left; reserve 5 for the walkthrough."\n'
+        + '  "Time to wrap up: what changed, what you verified, limits, next step."');
 }

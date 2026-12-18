@@ -1,6 +1,6 @@
 {
     "name": "ai-interview-companion",
-    "version": "1.0.0",
+    "version": "0.1.0",
     "description": "A tactical CLI companion for time-boxed technical interviews. You lead. The agent accelerates.",
     "author": "Christian <https://github.com/christianjtr>",
     "homepage": "https://github.com/christianjtr/ai-interview-companion#readme",

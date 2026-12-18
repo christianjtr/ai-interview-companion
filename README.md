@@ -45,6 +45,14 @@ The time budget helps the agent limit the work. Setup does **not** start the int
 
 ## Use the prompt
 
+On macOS, copy only the prompt to your clipboard with:
+
+```bash
+npx ai-interview-companion --kind bug --timebox 45m | pbcopy
+```
+
+Use your platform's clipboard command instead of `pbcopy` on other systems.
+
 When setup finishes:
 
 1. Copy the printed prompt into your coding agent. The CLI does not send it automatically.
@@ -82,7 +90,13 @@ These options override saved settings for that run only. Edit `.ai-interview-com
 
 ## Optional full playbooks
 
-If your coding agent can load skills and you want the fuller engineering playbooks, see [`skills/ai-interview-companion/SKILL.md`](skills/ai-interview-companion/SKILL.md). This is a separate, optional way to load guidance; the CLI prompt stands on its own.
+Copy the complete [`skills/ai-interview-companion/`](skills/ai-interview-companion/) folder into your agent's skill directory; keep `SKILL.md` and its sibling `playbooks/` together:
+
+- [OpenCode](https://opencode.ai/docs/skills/): `.opencode/skills/ai-interview-companion/`
+- [Claude Code](https://code.claude.com/docs/en/skills): `.claude/skills/ai-interview-companion/`
+- [Codex](https://developers.openai.com/codex/skills/): `.agents/skills/ai-interview-companion/`
+
+Then ask the agent to load `ai-interview-companion`. The skill is optional; the CLI prompt stands on its own.
 
 ## Learn more
 
