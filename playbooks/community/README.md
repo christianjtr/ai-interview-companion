@@ -1,6 +1,6 @@
 # Community strategies
 
-Optional briefs. They are not part of the 16-file companion and they never redefine a playbook phase.
+Optional briefs. They are not part of the core companion and they never redefine a playbook phase.
 
 This folder is for **resolution strategies** and **interview support**. It is not for stacks, frameworks, vendors, or exercise-type workflows. A React recipe, an AWS design template, or a restated phase does not belong here.
 

@@ -15,7 +15,9 @@ The candidate's task, acceptance criteria, allowed AI usage, and interviewer exp
 | Review | Understand the requested review scope → Safety before execution → Review | A prioritized finding with a location, evidence, and consequence. Do not implement fixes unless asked. |
 | Design | Understand → Scope → Safety if inspecting a repository → Design → explain and challenge the design | A concrete flow, contracts, and a failure scenario. Do not implement unless asked. |
 
-For an **existing codebase**, trace the relevant flow, identify conventions and test commands, and establish the baseline before changing behavior. Extend the smallest suitable boundary. For **greenfield**, choose a familiar stack only if none is prescribed and prove one real flow before adding layers. Skip repository work when a design exercise has no repository.
+For an **existing codebase**, trace the relevant flow, identify conventions and test commands, and establish the baseline before changing behavior. Extend the smallest suitable boundary. If a change calls for a commit, follow the repository's documented convention or recent history.
+
+For **greenfield**, choose a familiar stack only if none is prescribed and prove one real flow — input → core logic → persistence → output, as applicable — before adding layers. Skip repository work when a design exercise has no repository.
 
 ## Start with a short, task-specific plan
 
