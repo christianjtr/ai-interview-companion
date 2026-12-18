@@ -15,7 +15,7 @@
     "type": "module",
     "main": "./dist/main.mjs",
     "bin": {
-        "ai-interview-companion": "./dist/main.mjs"
+        "ai-interview-companion": "dist/main.mjs"
     },
     "files": [
         "dist",
